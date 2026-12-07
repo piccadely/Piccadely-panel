@@ -5396,6 +5396,7 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
       const [guardando, setGuardando] = useState(false);
       const [importando, setImportando] = useState(false);
       const [importResumen, setImportResumen] = useState(null);
+      const [importandoNavidad, setImportandoNavidad] = useState(false);
       const [importandoCombos, setImportandoCombos] = useState(false);
       const [combosResumen, setCombosResumen] = useState(null);
       const [importandoVinculos, setImportandoVinculos] = useState(false);
@@ -5503,6 +5504,17 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
         try { const r = await axios.post(`${API}/api/recetas/importar-inicial`, { usuario: usuario.nombre_completo }); setImportResumen(r.data.resumen); await cargar(); }
         catch (err) { mostrarMensaje(err.response?.data?.error || "Error importando", "error"); }
         setImportando(false);
+      }
+      async function importarNavidad() {
+        if (!window.confirm("Importar las 6 cajas navideñas 2026: crea los insumos nuevos (sin precio) y las recetas, cada una vinculada a su propio nombre. Si algún insumo no coincide con el maestro no se importa nada. Las recetas que ya existan (por nombre) no se tocan. ¿Continuar?")) return;
+        setImportandoNavidad(true);
+        try { const r = await axios.post(`${API}/api/recetas/importar-inicial`, { usuario: usuario.nombre_completo, seed: "navidad_2026" }); setImportResumen({ ...r.data.resumen, titulo: "Importación Navidad 2026" }); await cargar(); }
+        catch (err) {
+          const d = err.response?.data;
+          if (d?.conflictos?.length) setImportResumen({ titulo: "Importación Navidad 2026", bloqueado: d.error, conflictos: d.conflictos });
+          else mostrarMensaje(d?.error || "Error importando", "error");
+        }
+        setImportandoNavidad(false);
       }
       async function importarCombos() {
         if (!window.confirm("Importar los combos desde el archivo semilla. Los combos con recetas faltantes quedan pendientes; los que ya existan se saltean. ¿Continuar?")) return;
@@ -5636,6 +5648,7 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
               {puedeEditar && <button style={{ fontSize: 12, fontWeight: 600, padding: "8px 14px", borderRadius: 8, border: "none", background: "#F68B32", color: "#fff", cursor: "pointer" }} onClick={() => abrirNuevo("producto")}>+ Nueva receta</button>}
               {puedeEditar && <button style={{ fontSize: 12, fontWeight: 600, padding: "8px 14px", borderRadius: 8, border: "1px solid #ddd", background: "#fff", color: "#555", cursor: "pointer" }} onClick={() => abrirNuevo("modulo")}>+ Módulo</button>}
               {puedeEditar && <button style={{ fontSize: 12, padding: "8px 14px", borderRadius: 8, border: "1px solid #1d4ed8", background: "#dbeafe", color: "#1d4ed8", cursor: importando ? "default" : "pointer" }} disabled={importando} onClick={importar}>{importando ? "Importando…" : "Importar recetas iniciales"}</button>}
+              {puedeEditar && <button style={{ fontSize: 12, padding: "8px 14px", borderRadius: 8, border: "1px solid #b91c1c", background: "#fdecea", color: "#b91c1c", cursor: importandoNavidad ? "default" : "pointer" }} disabled={importandoNavidad} onClick={importarNavidad}>{importandoNavidad ? "Importando…" : "Importar recetas Navidad 2026"}</button>}
               {puedeEditar && <button style={{ fontSize: 12, padding: "8px 14px", borderRadius: 8, border: "1px solid #8e44ad", background: "#f3e8fb", color: "#8e44ad", cursor: importandoCombos ? "default" : "pointer" }} disabled={importandoCombos} onClick={importarCombos}>{importandoCombos ? "Importando…" : "Importar combos"}</button>}
               {puedeEditar && <button style={{ fontSize: 12, padding: "8px 14px", borderRadius: 8, border: "1px solid #0f766e", background: "#e6f6f4", color: "#0f766e", cursor: importandoVinculos ? "default" : "pointer" }} disabled={importandoVinculos} onClick={importarVinculos}>{importandoVinculos ? "Importando…" : "Importar vínculos"}</button>}
               <button style={{ fontSize: 13, padding: "8px 16px", borderRadius: 8, border: "1px solid #ddd", background: "#fff", cursor: "pointer" }} onClick={onVolver}>← Volver</button>
@@ -5678,13 +5691,22 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
           {importResumen && (
             <div style={{ position: "fixed", inset: 0, background: "rgba(0,0,0,0.4)", display: "flex", alignItems: "center", justifyContent: "center", zIndex: 1000, padding: 16 }} onClick={() => setImportResumen(null)}>
               <div style={{ background: "#fff", borderRadius: 12, padding: 24, width: "100%", maxWidth: 480, maxHeight: "80vh", overflowY: "auto" }} onClick={e => e.stopPropagation()}>
-                <div style={{ fontSize: 16, fontWeight: 700, color: "#333", marginBottom: 12 }}>Importación de recetas</div>
+                <div style={{ fontSize: 16, fontWeight: 700, color: "#333", marginBottom: 12 }}>{importResumen.titulo || "Importación de recetas"}</div>
+                {importResumen.bloqueado ? (
+                  <div>
+                    <div style={{ fontSize: 13, fontWeight: 700, color: "#c0392b", marginBottom: 6 }}>{importResumen.bloqueado}</div>
+                    <div style={{ maxHeight: 260, overflowY: "auto", fontSize: 12, color: "#b45309" }}>{importResumen.conflictos.map((e, i) => <div key={i}>· {e}</div>)}</div>
+                  </div>
+                ) : (
                 <div style={{ fontSize: 13, color: "#555", lineHeight: 1.8 }}>
+                  {importResumen.insumos_creados && <>Insumos creados (sin precio): <b>{importResumen.insumos_creados.length}</b><br /></>}
                   Módulos creados: <b>{importResumen.modulos_creados}</b><br />
                   Recetas creadas: <b>{importResumen.recetas_creadas}</b><br />
-                  Salteadas (ya existían): <b>{importResumen.salteadas}</b><br />
+                  Salteadas (ya existían): <b>{importResumen.salteadas}</b>{importResumen.salteadas_nombres?.length > 0 && <span style={{ fontSize: 12, color: "#b45309" }}> — {importResumen.salteadas_nombres.join(", ")}</span>}<br />
                   Productos vinculados: <b>{importResumen.vinculadas}</b>
+                  {importResumen.insumos_creados?.length > 0 && <div style={{ fontSize: 12, color: "#888", lineHeight: 1.5, marginTop: 6 }}>{importResumen.insumos_creados.join(" · ")}</div>}
                 </div>
+                )}
                 {importResumen.errores?.length > 0 && (
                   <div style={{ marginTop: 12 }}>
                     <div style={{ fontSize: 12, fontWeight: 700, color: "#c0392b", marginBottom: 4 }}>Errores ({importResumen.errores.length})</div>

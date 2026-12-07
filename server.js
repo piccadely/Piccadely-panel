@@ -4827,16 +4827,72 @@ async function insertarLineasReceta(client, recetaId, lineas) {
   }
 }
 
-// Importación inicial desde recetas_seed.json (idempotente por nombre).
+// Seeds de recetas que se pueden importar (lista cerrada: el cliente solo elige la clave).
+// "estricto": valida todo antes de escribir (ver validarSeedEstricto) y crea los insumos nuevos del seed.
+const SEEDS_RECETAS = {
+  inicial: { archivo: "./recetas_seed.json", estricto: false },
+  navidad_2026: { archivo: "./recetas_navidad_2026_seed.json", estricto: true },
+};
+const nombreInsumoComparable = (s) => String(s || "").normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim().toLowerCase();
+
+// Seed estricto: devuelve { conflictos, aCrear }. Con algún conflicto no se escribe nada.
+//  - insumo "existente": el código tiene que estar en el maestro, activo, con ese nombre y unidad.
+//  - insumo nuevo: si el código ya existe tiene que ser el mismo (nombre y unidad); si no existe, el nombre
+//    no puede estar usado por otro código. Se crea sin precio.
+//  - cada línea de receta usa un código declarado en "insumos" y el modo va con la unidad (gramos ↔ g, unidades ↔ unidad).
+function validarSeedEstricto(seed, insumosMaestro) {
+  const conflictos = [], aCrear = [];
+  const porCodigo = {}; for (const i of insumosMaestro) if (i.codigo != null) porCodigo[i.codigo] = i;
+  const porNombre = {}; for (const i of insumosMaestro) (porNombre[nombreInsumoComparable(i.nombre)] ||= []).push(i);
+  const declarados = {};
+  for (const s of (seed.insumos || [])) {
+    declarados[s.codigo] = s;
+    const m = porCodigo[s.codigo];
+    if (m) {
+      if (nombreInsumoComparable(m.nombre) !== nombreInsumoComparable(s.nombre)) conflictos.push(`Código ${s.codigo}: en el maestro es «${m.nombre}», el seed espera «${s.nombre}».`);
+      else if (m.unidad !== s.unidad) conflictos.push(`Código ${s.codigo} («${m.nombre}»): en el maestro es por ${m.unidad === "g" ? "peso" : "unidad"}, el seed espera ${s.unidad === "g" ? "peso" : "unidad"}.`);
+      else if (m.activo === false) conflictos.push(`Código ${s.codigo} («${m.nombre}») está dado de baja en el maestro.`);
+    } else if (s.existente) {
+      conflictos.push(`Código ${s.codigo} («${s.nombre}») no existe en el maestro.`);
+    } else {
+      const otro = (porNombre[nombreInsumoComparable(s.nombre)] || [])[0];
+      if (otro) conflictos.push(`«${s.nombre}» ya existe en el maestro con el código ${otro.codigo ?? "(sin código)"}; el seed lo crea con el ${s.codigo}.`);
+      else aCrear.push(s);
+    }
+  }
+  for (const rc of (seed.recetas || [])) for (const ln of (rc.lineas || [])) {
+    const d = declarados[ln.codigo];
+    if (!d) { conflictos.push(`Código ${ln.codigo} (en "${rc.nombre}") no está en la lista de insumos del seed.`); continue; }
+    if ((ln.modo === "gramos") !== (d.unidad === "g")) conflictos.push(`Código ${ln.codigo} (en "${rc.nombre}"): modo ${ln.modo} no va con un insumo por ${d.unidad === "g" ? "peso" : "unidad"}.`);
+  }
+  return { conflictos: [...new Set(conflictos)], aCrear };
+}
+
+// Importación de recetas desde un seed (idempotente por nombre). body.seed: clave de SEEDS_RECETAS (por defecto "inicial").
 app.post("/api/recetas/importar-inicial", requireAdmin, async (req, res) => {
+  const def = SEEDS_RECETAS[req.body?.seed || "inicial"];
+  if (!def) return res.status(400).json({ error: "Seed de recetas desconocido." });
   let seed;
-  try { seed = requireCJS("./recetas_seed.json"); }
-  catch (e) { return res.status(500).json({ error: "No se pudo leer recetas_seed.json" }); }
-  const resumen = { modulos_creados: 0, recetas_creadas: 0, salteadas: 0, vinculadas: 0, errores: [] };
+  try { seed = requireCJS(def.archivo); }
+  catch (e) { return res.status(500).json({ error: `No se pudo leer ${def.archivo.replace("./", "")}` }); }
+  const resumen = { modulos_creados: 0, recetas_creadas: 0, salteadas: 0, salteadas_nombres: [], vinculadas: 0, errores: [] };
   let client;
   try {
     client = await pool.connect();
     await client.query("BEGIN");
+    if (def.estricto) {
+      const maestro = await client.query("SELECT id, codigo, nombre, unidad, activo FROM insumos");
+      const { conflictos, aCrear } = validarSeedEstricto(seed, maestro.rows);
+      if (conflictos.length) {
+        await client.query("ROLLBACK");
+        return res.status(409).json({ error: "No se importó nada: hay insumos que no coinciden con el maestro.", conflictos });
+      }
+      resumen.insumos_creados = [];
+      for (const s of aCrear) {
+        await client.query("INSERT INTO insumos (codigo, nombre, categoria, unidad) VALUES ($1,$2,$3,$4)", [s.codigo, s.nombre, s.categoria || null, s.unidad]);
+        resumen.insumos_creados.push(`${s.codigo} ${s.nombre}`);
+      }
+    }
     const insR = await client.query("SELECT id, codigo FROM insumos WHERE codigo IS NOT NULL");
     const insByCodigo = {}; for (const i of insR.rows) insByCodigo[i.codigo] = i.id;
     const exR = await client.query("SELECT id, nombre FROM recetas");
@@ -4860,13 +4916,13 @@ app.post("/api/recetas/importar-inicial", requireAdmin, async (req, res) => {
     };
 
     for (const m of (seed.modulos || [])) {
-      if (recByNombre[m.nombre.toLowerCase()]) { resumen.salteadas++; continue; }
+      if (recByNombre[m.nombre.toLowerCase()]) { resumen.salteadas++; resumen.salteadas_nombres.push(m.nombre); continue; }
       const id = await crearReceta(m.nombre, "modulo");
       await insertarLineasSeed(id, m.lineas, m.nombre);
       resumen.modulos_creados++;
     }
     for (const rc of (seed.recetas || [])) {
-      if (recByNombre[rc.nombre.toLowerCase()]) { resumen.salteadas++; continue; }
+      if (recByNombre[rc.nombre.toLowerCase()]) { resumen.salteadas++; resumen.salteadas_nombres.push(rc.nombre); continue; }
       const id = await crearReceta(rc.nombre, "producto");
       let orden = await insertarLineasSeed(id, rc.lineas, rc.nombre);
       for (const mod of (rc.modulos || [])) {
@@ -4887,7 +4943,7 @@ app.post("/api/recetas/importar-inicial", requireAdmin, async (req, res) => {
     }
     await client.query("COMMIT");
     res.json({ ok: true, resumen });
-    registrarAuditoria(req.body?.usuario, "recetas_importar", "recetas", 0, { modulos: resumen.modulos_creados, recetas: resumen.recetas_creadas, salteadas: resumen.salteadas });
+    registrarAuditoria(req.body?.usuario, "recetas_importar", "recetas", 0, { seed: req.body?.seed || "inicial", insumos: resumen.insumos_creados?.length || 0, modulos: resumen.modulos_creados, recetas: resumen.recetas_creadas, salteadas: resumen.salteadas });
   } catch (e) {
     if (client) await client.query("ROLLBACK").catch(() => {});
     console.error("Error importar recetas:", e.message);

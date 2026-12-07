@@ -1,0 +1,137 @@
+{
+  "_nota": "Cajas navideñas 2026. Se importa con 📖 Recetas → \"Importar recetas Navidad 2026\". Insumos: \"existente\": true = tiene que estar en el maestro con ese código, nombre y unidad (no se crea); sin \"existente\" = se crea por código si no existe, sin precio. Si un código está tomado con otro nombre/unidad, o el nombre ya existe con otro código, no se importa nada. Recetas: las que ya existen (por nombre) no se tocan. Desperdicio 0% en todas las líneas.",
+  "insumos": [
+    { "codigo": 103, "nombre": "Jamon Crudo", "categoria": "Embutidos", "unidad": "g", "existente": true },
+    { "codigo": 204, "nombre": "Fontina", "categoria": "Quesos", "unidad": "g", "existente": true },
+    { "codigo": 212, "nombre": "Gouda", "categoria": "Quesos", "unidad": "g", "existente": true },
+    { "codigo": 340, "nombre": "Nueces Con Cascara", "categoria": "Complementos", "unidad": "g", "existente": true },
+    { "codigo": 709, "nombre": "Champagne La Linda", "categoria": "Bebidas y crosselling", "unidad": "unidad", "existente": true },
+    { "codigo": 710, "nombre": "Vino La Linda", "categoria": "Bebidas y crosselling", "unidad": "unidad", "existente": true },
+    { "codigo": 400, "nombre": "Papel parafinado", "categoria": "Packaging", "unidad": "unidad", "existente": true },
+    { "codigo": 421, "nombre": "Servilleta 18x18", "categoria": "Packaging", "unidad": "unidad", "existente": true },
+    { "codigo": 423, "nombre": "Caja Desayuno Mediano", "categoria": "Packaging", "unidad": "unidad", "existente": true },
+    { "codigo": 434, "nombre": "Caja Piccadely (Maletín)", "categoria": "Packaging", "unidad": "unidad", "existente": true },
+
+    { "codigo": 116, "nombre": "Degustación de salames", "categoria": "Embutidos", "unidad": "g" },
+    { "codigo": 363, "nombre": "Garrapiñada", "categoria": "Complementos", "unidad": "g" },
+    { "codigo": 364, "nombre": "Garrapiñada de almendras", "categoria": "Complementos", "unidad": "g" },
+    { "codigo": 365, "nombre": "Pasas de uva con chocolate", "categoria": "Complementos", "unidad": "g" },
+    { "codigo": 366, "nombre": "Almendras con chocolate", "categoria": "Complementos", "unidad": "g" },
+    { "codigo": 367, "nombre": "Avellanas con chocolate", "categoria": "Complementos", "unidad": "g" },
+    { "codigo": 368, "nombre": "Bombones de fruta surtidos", "categoria": "Complementos", "unidad": "g" },
+    { "codigo": 369, "nombre": "Mantecol", "categoria": "Complementos", "unidad": "unidad" },
+    { "codigo": 370, "nombre": "Turrón de Alicante El Antiguo 150 g", "categoria": "Complementos", "unidad": "unidad" },
+    { "codigo": 519, "nombre": "Budín Steinhauser", "categoria": "Panificados", "unidad": "unidad" },
+    { "codigo": 520, "nombre": "Pan dulce genovés", "categoria": "Panificados", "unidad": "unidad" },
+    { "codigo": 721, "nombre": "Sidra 1888", "categoria": "Bebidas y crosselling", "unidad": "unidad" }
+  ],
+  "recetas": [
+    {
+      "nombre": "Box PiccaNoel",
+      "lineas": [
+        { "codigo": 116, "modo": "gramos", "cantidad": 150, "desperdicio_pct": 0 },
+        { "codigo": 721, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 519, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 340, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 363, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 365, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 366, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 423, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 400, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 421, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 }
+      ]
+    },
+    {
+      "nombre": "Box PiccaReno",
+      "lineas": [
+        { "codigo": 116, "modo": "gramos", "cantidad": 150, "desperdicio_pct": 0 },
+        { "codigo": 709, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 519, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 340, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 364, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 365, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 367, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 369, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 423, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 400, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 421, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 }
+      ]
+    },
+    {
+      "nombre": "Box PiccaEstrella",
+      "lineas": [
+        { "codigo": 116, "modo": "gramos", "cantidad": 150, "desperdicio_pct": 0 },
+        { "codigo": 709, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 520, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 340, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 363, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 365, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 367, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 369, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 368, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 423, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 400, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 421, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 }
+      ]
+    },
+    {
+      "nombre": "Maletín La de Santa",
+      "lineas": [
+        { "codigo": 116, "modo": "gramos", "cantidad": 150, "desperdicio_pct": 0 },
+        { "codigo": 212, "modo": "gramos", "cantidad": 250, "desperdicio_pct": 0 },
+        { "codigo": 721, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 520, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 340, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 363, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 365, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 366, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 369, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 434, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 400, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 421, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 }
+      ]
+    },
+    {
+      "nombre": "Maletín Jingle Bells",
+      "lineas": [
+        { "codigo": 103, "modo": "gramos", "cantidad": 200, "desperdicio_pct": 0 },
+        { "codigo": 204, "modo": "gramos", "cantidad": 250, "desperdicio_pct": 0 },
+        { "codigo": 721, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 710, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 520, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 519, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 340, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 363, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 365, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 367, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 370, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 434, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 400, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 421, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 }
+      ]
+    },
+    {
+      "nombre": "Maletín Mi Pobre Angelito",
+      "lineas": [
+        { "codigo": 103, "modo": "gramos", "cantidad": 200, "desperdicio_pct": 0 },
+        { "codigo": 204, "modo": "gramos", "cantidad": 250, "desperdicio_pct": 0 },
+        { "codigo": 116, "modo": "gramos", "cantidad": 150, "desperdicio_pct": 0 },
+        { "codigo": 721, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 710, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 709, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 520, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 519, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 340, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 363, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 367, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 366, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 369, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 370, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 368, "modo": "gramos", "cantidad": 100, "desperdicio_pct": 0 },
+        { "codigo": 434, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 400, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 },
+        { "codigo": 421, "modo": "unidades", "cantidad": 1, "desperdicio_pct": 0 }
+      ]
+    }
+  ]
+}

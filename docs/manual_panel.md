@@ -332,6 +332,7 @@ Otros botones:
 - "Baja": la saca de la lista y sus productos pasan a "sin receta". No hay reactivación desde la pantalla.
 - "+ Módulo": crea un módulo (sin productos vinculados).
 - "Importar recetas iniciales", "Importar combos", "Importar vínculos": herramientas de carga inicial; no hace falta usarlas en el día a día.
+- "Importar recetas Navidad 2026" (admin y superadmin): carga una sola vez las 6 cajas navideñas (Box PiccaNoel, Box PiccaReno, Box PiccaEstrella, Maletín La de Santa, Maletín Jingle Bells y Maletín Mi Pobre Angelito). Crea los insumos nuevos que usan (sin precio: cargalo en Insumos) y cada receta queda vinculada a su propio nombre; el vínculo con el nombre del producto en la tienda se hace desde "Sin receta". Si algún insumo no coincide con el maestro (código tomado por otro insumo, otra unidad o dado de baja) no se importa nada y la ventana lista cuáles. Las recetas que ya existen con ese nombre no se tocan y aparecen en "Salteadas (ya existían)".
 - "⚠️" al lado del nombre: la receta tiene avisos (falta peso, sin precio, etc.); pasá el mouse para verlos.
 
 ### 7.6 Productos necesarios y Productos utilizados (admin, superadmin, encargado, solo lectura)
