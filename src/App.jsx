@@ -5770,7 +5770,13 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
     // ── Productos necesarios (demanda × recetas → insumos vs stock) ──
     // ── Productos sin receta + modales «Vincular a receta existente» / «Crear receta». COMPARTIDO por
     // Productos necesarios y Productos utilizados. onCambio = recargar la vista después de vincular / crear.
-    function SinRecetaVinculos({ usuario, sinReceta, onCambio, mostrarMensaje }) {
+    // "Sin receta" separado en productos del CATÁLOGO (lista principal + contador) y VARIABLES (cargados a mano en un
+    // pedido: un solo renglón "Variables (N)", cerrado por defecto). El server marca cada renglón con origen
+    // "catalogo" | "variable" y sus pedidos. Si no pudo leer el catálogo (catalogoDisponible === false) no separa nada.
+    function SinRecetaVinculos({ usuario, sinReceta, catalogoDisponible, onCambio, mostrarMensaje }) {
+      const [verVariables, setVerVariables] = useState(false);
+      const variables = sinReceta.filter(s => s.origen === "variable");
+      const deCatalogo = sinReceta.filter(s => s.origen !== "variable");
       const [vincular, setVincular] = useState(null);    // { producto } | null
       const [recetas, setRecetas] = useState([]);
       const [busqReceta, setBusqReceta] = useState("");
@@ -5805,11 +5811,38 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
 
       return (
         <>
-          {/* Sin receta */}
-          {sinReceta.length > 0 && (
+          {/* Sin catálogo: no se separa nada (lista como siempre) */}
+          {catalogoDisponible === false && sinReceta.length > 0 && (
+            <div style={{ background: "#fffbea", border: "1px solid #f5e1a4", color: "#8a6d00", borderRadius: 8, padding: "8px 12px", fontSize: 12, marginBottom: 10 }}>
+              ⚠️ No se pudo leer el catálogo de Tienda Nube: esta lista no separa los productos del catálogo de los variables cargados a mano.
+            </div>
+          )}
+
+          {/* Variables: un solo renglón, cerrado por defecto */}
+          {variables.length > 0 && (
+            <div style={{ background: "#fff", border: "1px solid #e5e5e5", borderRadius: 10, overflow: "hidden", marginBottom: 10 }}>
+              <button type="button" aria-expanded={verVariables} onClick={() => setVerVariables(v => !v)}
+                style={{ width: "100%", display: "flex", justifyContent: "space-between", alignItems: "center", gap: 10, padding: "8px 16px", background: "#f7f7f5", border: "none", cursor: "pointer", fontSize: 12, fontWeight: 700, color: "#555", textAlign: "left" }}>
+                <span>{verVariables ? "▾" : "▸"} Variables ({variables.length})</span>
+                <span style={{ fontWeight: 400, color: "#999" }}>cargados a mano en pedidos · no tienen receta</span>
+              </button>
+              {verVariables && variables.map((s, i) => (
+                <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 16px", borderTop: "1px solid #f5f5f5", fontSize: 13, flexWrap: "wrap" }}>
+                  <span style={{ flex: 1, color: "#333", minWidth: 180 }}>
+                    {s.producto} <span style={{ color: "#999" }}>× {s.cantidad}</span>
+                    {s.pedidos?.length > 0 && <span style={{ display: "block", fontSize: 11, color: "#888" }}>Pedidos: {s.pedidos.join(", ")}</span>}
+                  </span>
+                  <button style={{ fontSize: 11, padding: "4px 10px", borderRadius: 6, border: "1px solid #1d4ed8", background: "#dbeafe", color: "#1d4ed8", cursor: "pointer" }} onClick={() => abrirVincular(s.producto)}>Vincular a receta existente</button>
+                </div>
+              ))}
+            </div>
+          )}
+
+          {/* Sin receta (productos del catálogo) */}
+          {deCatalogo.length > 0 && (
             <div style={{ background: "#fff", border: "1px solid #f5c6cb", borderRadius: 10, overflow: "hidden", marginBottom: 16 }}>
-              <div style={{ padding: "8px 16px", background: "#fdecea", color: "#c0392b", fontSize: 12, fontWeight: 700 }}>⚠️ {sinReceta.length} producto(s) sin receta (no se explotan a insumos)</div>
-              {sinReceta.map((s, i) => (
+              <div style={{ padding: "8px 16px", background: "#fdecea", color: "#c0392b", fontSize: 12, fontWeight: 700 }}>⚠️ {deCatalogo.length} producto(s) sin receta (no se explotan a insumos)</div>
+              {deCatalogo.map((s, i) => (
                 <div key={i} style={{ display: "flex", alignItems: "center", gap: 10, padding: "8px 16px", borderBottom: "1px solid #f5f5f5", fontSize: 13, flexWrap: "wrap" }}>
                   <span style={{ flex: 1, color: "#333", minWidth: 180 }}>{s.producto} <span style={{ color: "#999" }}>× {s.cantidad}</span></span>
                   <button style={{ fontSize: 11, padding: "4px 10px", borderRadius: 6, border: "1px solid #1d4ed8", background: "#dbeafe", color: "#1d4ed8", cursor: "pointer" }} onClick={() => abrirVincular(s.producto)}>Vincular a receta existente</button>
@@ -5928,7 +5961,7 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
             </select>
           </div>
 
-          <SinRecetaVinculos usuario={usuario} sinReceta={data.sin_receta} onCambio={cargar} mostrarMensaje={mostrarMensaje} />
+          <SinRecetaVinculos usuario={usuario} sinReceta={data.sin_receta} catalogoDisponible={data.catalogo_disponible} onCambio={cargar} mostrarMensaje={mostrarMensaje} />
 
           {/* Avisos */}
           {data.avisos.length > 0 && (
@@ -6015,7 +6048,7 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
         }
         const resumen = [{ "Desde": desde, "Hasta": hasta, "Días": data.dias, "Local": local, "Pedidos entregados": data.pedidos, "Unidades vendidas": unidadesVendidas }];
         const productos = data.productos.map(p => ({ "Producto": p.producto, "Unidades vendidas": p.cantidad }));
-        const sinReceta = data.sin_receta.map(p => ({ "Producto sin receta": p.producto, "Unidades vendidas": p.cantidad }));
+        const sinReceta = data.sin_receta.map(p => ({ "Producto sin receta": p.producto, "Tipo": data.catalogo_disponible === false ? "Sin clasificar" : p.origen === "variable" ? "Variable" : "Catálogo", "Unidades vendidas": p.cantidad }));
         exportarExcel(`productos_utilizados_${desde}_${hasta}.xlsx`, [
           { name: "Insumos", data: insumos }, { name: "Productos vendidos", data: productos }, { name: "Sin receta", data: sinReceta }, { name: "Resumen", data: resumen },
         ]);
@@ -6066,7 +6099,7 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
             ))}
           </div>
 
-          <SinRecetaVinculos usuario={usuario} sinReceta={data.sin_receta} onCambio={cargar} mostrarMensaje={mostrarMensaje} />
+          <SinRecetaVinculos usuario={usuario} sinReceta={data.sin_receta} catalogoDisponible={data.catalogo_disponible} onCambio={cargar} mostrarMensaje={mostrarMensaje} />
 
           {data.avisos.length > 0 && (
             <div style={{ background: "#fffbe6", border: "1px solid #ffe58f", borderRadius: 10, padding: "10px 16px", marginBottom: 16, fontSize: 12, color: "#8a6d3b" }}>

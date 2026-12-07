@@ -337,7 +337,9 @@ Otros botones:
 ### 7.6 Productos necesarios y Productos utilizados (admin, superadmin, encargado, solo lectura)
 - "🧮 Productos necesarios": cuánto insumo hace falta para los pedidos POR PRODUCIR ("Por empaquetar" y "Listo") entre "Desde" y "Hasta" (por defecto, mañana), por local. Columnas "Insumo", "Necesario", "Stock", "Faltante". "📊 Excel".
 - "📦 Productos utilizados": cuánto se consumió según lo ENTREGADO en el período, "Prom. diario", "Stock actual", "Alcanza para" y "Proyección" de N días.
-- "Sin receta": las dos pantallas muestran "⚠️ N producto(s) sin receta (no se explotan a insumos)". Por producto: "Vincular a receta existente" (buscás la receta → "Vincular") o "Crear receta" (la crea vacía y vinculada; después cargale las líneas en Recetas). Esos botones son solo para admin.
+- "Sin receta": las dos pantallas muestran "⚠️ N producto(s) sin receta (no se explotan a insumos)" con los productos DEL CATÁLOGO de Tienda Nube que todavía no tienen receta. Por producto: "Vincular a receta existente" (buscás la receta → "Vincular") o "Crear receta" (la crea vacía y vinculada; después cargale las líneas en Recetas). Esos botones son solo para admin.
+- "Variables (N)": arriba, en un solo renglón cerrado, van los ítems cargados a mano en un pedido que no son del catálogo (descuentos, ajustes, conceptos sueltos). Tocalo para ver cada uno con su cantidad y los pedidos donde aparece; si alguno resulta ser un producto real mal cargado, usá "Vincular a receta existente". No cuentan en "producto(s) sin receta". Un ítem es del catálogo si su nombre coincide exacto con un producto de Tienda Nube (o su variante), con una línea de un pedido de Tienda Nube o con un producto agregado desde el catálogo en un pedido manual.
+- Si sale "⚠️ No se pudo leer el catálogo de Tienda Nube…", la lista no separa los variables: aparecen todos juntos, como antes. En el Excel de "📦 Productos utilizados", la hoja "Sin receta" tiene la columna "Tipo" (Catálogo / Variable; "Sin clasificar" si no se pudo leer el catálogo).
 
 ---
 

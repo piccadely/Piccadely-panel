@@ -4695,6 +4695,55 @@ async function explotarDemandaInsumos(demanda, exec = pool) {   // exec: pool, o
   }
   return { porInsumo, sinReceta, avisos: Object.values(avisosSet), avisosPorProducto, insIdx };
 }
+
+// ─── "Sin receta": producto del CATÁLOGO o VARIABLE (presentación de Productos necesarios / utilizados) ───
+// Un producto sin receta es del catálogo si su clave (la misma de los vínculos: claveVinculo) coincide EXACTO con:
+//   a) el nombre de un producto del catálogo actual de Tienda Nube;
+//   b) ese nombre con su variante, como TN nombra la línea del pedido: "Magnolia (Grande Comen 4- Piccan 9)";
+//   c) el nombre de una línea de un pedido de Tienda Nube (viene del catálogo por definición);
+//   d) el nombre de un renglón con código TN<variante> en un pedido manual (o en productos editados).
+// Lo que no coincide con ninguno es VARIABLE (cargado a mano: descuentos, ajustes, conceptos sueltos).
+// Si no se puede leer el catálogo (TN caído/sin configurar o vacío) NO se separa nada: todo queda como catálogo y
+// catalogoDisponible = false (el front lo avisa). No toca el cálculo de insumos ni los vínculos.
+async function catalogoParaClasificar() {
+  if (!TN_ENABLED) return [];
+  return getProductosTN();
+}
+// Nombres de los renglones con código TN<variante> (caso d). lineas: JSONB (array) o texto JSON.
+function nombresConCodigoTN(lineas) {
+  let arr = lineas;
+  if (typeof arr === "string") { try { arr = JSON.parse(arr); } catch { return []; } }
+  if (!Array.isArray(arr)) return [];
+  return arr.filter((r) => r && /^TN\d+$/i.test(String(r.codigo || "")) && r.nombre).map((r) => String(r.nombre));
+}
+async function clasificarSinReceta(sinReceta, { nombresCatalogo = [], pedidosPorNombre = {} } = {}, cargarCatalogo = catalogoParaClasificar) {
+  let productos = null;
+  try { productos = await cargarCatalogo(); }
+  catch (e) { console.error("Sin receta: no se pudo leer el catálogo de TN:", e.message); }
+  const catalogoDisponible = Array.isArray(productos) && productos.length > 0;
+  const claves = new Set();
+  const sumar = (nombre) => { if (nombre && String(nombre).trim()) claves.add(claveVinculo(nombre)); };
+  if (catalogoDisponible) {
+    for (const p of productos) {
+      const base = typeof p?.name === "string" ? p.name : p?.name?.es;
+      if (!base) continue;
+      sumar(base);                                                                   // a)
+      for (const v of p.variants || []) {                                            // b)
+        const valores = (v?.values || []).map((x) => (typeof x === "string" ? x : x?.es)).filter(Boolean);
+        if (valores.length) sumar(`${base} (${valores.join(", ")})`);
+      }
+    }
+    for (const n of nombresCatalogo) sumar(n);                                       // c) y d)
+  }
+  return {
+    catalogoDisponible,
+    sinReceta: sinReceta.map((s) => ({
+      ...s,
+      origen: !catalogoDisponible || claves.has(claveVinculo(s.producto)) ? "catalogo" : "variable",
+      pedidos: [...(pedidosPorNombre[s.producto] || [])].sort(),
+    })),
+  };
+}
 // Stock actual por insumo (suma de movimientos), de un local o de ambos (localFiltro null).
 async function stockPorInsumo(localFiltro) {
   const stR = await pool.query("SELECT insumo_id, local, COALESCE(SUM(cantidad),0) AS total FROM insumos_movimientos GROUP BY insumo_id, local");
@@ -5130,11 +5179,14 @@ app.get("/api/insumos/necesidades", stockVer, async (req, res) => {
   try {
     const estadosRes = await pool.query("SELECT id, estado, tab_manual, fecha_manual FROM pedidos_estados");
     const estadosMap = {}; estadosRes.rows.forEach(r => estadosMap[r.id] = { estado: r.estado, tabManual: r.tab_manual, fechaManual: r.fecha_manual });
-    const ovRes = await pool.query("SELECT pedido_id, productos FROM pedidos_productos");
+    const ovRes = await pool.query("SELECT pedido_id, productos, lineas FROM pedidos_productos");
     const ovMap = {}; ovRes.rows.forEach(r => ovMap[r.pedido_id] = r.productos);
 
     const demanda = {};   // clave-nombre (normalizarProducto) -> qty
-    const addProductos = (productosStr) => {
+    const pedidosPorNombre = {};   // nombre -> Set de números de pedido (para "Sin receta")
+    const nombresCatalogo = [];    // casos c) y d) del criterio catálogo/variable
+    for (const r of ovRes.rows) nombresCatalogo.push(...nombresConCodigoTN(r.lineas));
+    const addProductos = (productosStr, numero) => {
       for (const item of String(productosStr || "").split(", ")) {
         const m = item.match(/^(.+) x(\d+)$/);
         if (!m) continue;
@@ -5142,11 +5194,13 @@ app.get("/api/insumos/necesidades", stockVer, async (req, res) => {
         if (esExcluidoProduccion(raw)) continue;
         const nombre = normalizarProducto(raw);
         demanda[nombre] = (demanda[nombre] || 0) + Number(m[2]);
+        if (numero) (pedidosPorNombre[nombre] ||= new Set()).add(numero);
       }
     };
     const tnRes = await pool.query(`SELECT t.data FROM pedidos_tn t WHERE t.tn_created_at BETWEEN ($1::date - INTERVAL '365 days') AND ($2::date + INTERVAL '5 days')`, [desde, hasta]);
     for (const row of tnRes.rows) {
       const p = row.data; const est = estadosMap[String(p.id)] || {};
+      for (const pr of p.products || []) if (pr?.name) nombresCatalogo.push(pr.name);   // c)
       const estado = est.estado || "Por empaquetar";
       if (estado !== "Por empaquetar" && estado !== "Listo") continue;
       const { fecha } = parsearFranjaBackend(p.owner_note);
@@ -5155,10 +5209,11 @@ app.get("/api/insumos/necesidades", stockVer, async (req, res) => {
       const loc = localLabelBackend(est.tabManual || clasificarPedidoBackend(p));
       if (localFiltro && loc !== localFiltro) continue;
       const ov = ovMap[String(p.id)];
-      addProductos(ov || (p.products || []).map(pr => `${pr.name} x${pr.quantity}`).join(", "));
+      addProductos(ov || (p.products || []).map(pr => `${pr.name} x${pr.quantity}`).join(", "), `#${p.number}`);
     }
     const manRes = await pool.query("SELECT * FROM pedidos_manuales");
     for (const r of manRes.rows) {
+      nombresCatalogo.push(...nombresConCodigoTN(r.lineas));   // d)
       const est = estadosMap[r.id] || {};
       const estado = est.estado || "Por empaquetar";
       if (estado !== "Por empaquetar" && estado !== "Listo") continue;
@@ -5166,10 +5221,11 @@ app.get("/api/insumos/necesidades", stockVer, async (req, res) => {
       if (!fd || fd < desde || fd > hasta) continue;
       const loc = localLabelBackend(est.tabManual || r.tab_actual);
       if (localFiltro && loc !== localFiltro) continue;
-      addProductos(ovMap[r.id] || r.productos);
+      addProductos(ovMap[r.id] || r.productos, r.numero || r.id);
     }
 
-    const { porInsumo: necesarioBase, sinReceta, avisos, insIdx } = await explotarDemandaInsumos(demanda);
+    const { porInsumo: necesarioBase, sinReceta: sinRecetaBase, avisos, insIdx } = await explotarDemandaInsumos(demanda);
+    const { sinReceta, catalogoDisponible } = await clasificarSinReceta(sinRecetaBase, { nombresCatalogo, pedidosPorNombre });
     const stockByInsumo = await stockPorInsumo(localFiltro);
 
     const items = Object.entries(necesarioBase).map(([iid, necesario]) => {
@@ -5179,7 +5235,7 @@ app.get("/api/insumos/necesidades", stockVer, async (req, res) => {
     }).sort((a, b) => (a.categoria || "").localeCompare(b.categoria || "") || a.nombre.localeCompare(b.nombre));
 
     sinReceta.sort((a, b) => b.cantidad - a.cantidad);
-    res.json({ items, sin_receta: sinReceta, avisos });
+    res.json({ items, sin_receta: sinReceta, avisos, catalogo_disponible: catalogoDisponible });
   } catch (err) { console.error("Error /api/insumos/necesidades:", err.message); res.status(500).json({ error: err.message }); }
 });
 
@@ -5200,6 +5256,9 @@ app.get("/api/insumos/utilizados", stockVer, async (req, res) => {
 
     let pedidos = 0;
     const vendidos = {};   // nombre normalizado -> unidades
+    const pedidosPorNombre = {};   // nombre -> Set de números de pedido (para "Sin receta")
+    const nombresCatalogo = [];    // casos c) y d) del criterio catálogo/variable
+    for (const r of ovRes.rows) nombresCatalogo.push(...nombresConCodigoTN(r.lineas));
     const sumarPedido = (fila) => {
       if (fila.estado !== "Entregado") return;
       if (!fila.fechaDisplay || fila.fechaDisplay < desde || fila.fechaDisplay > hasta) return;
@@ -5211,15 +5270,23 @@ app.get("/api/insumos/utilizados", stockVer, async (req, res) => {
         const nombre = normalizarProducto(m[1].trim());
         if (esExcluidoProduccion(nombre) || esBasuraVenta(nombre)) continue;   // envíos / medios de pago / cupones, como Productos vendidos
         vendidos[nombre] = (vendidos[nombre] || 0) + Number(m[2]);
+        if (fila.numero) (pedidosPorNombre[nombre] ||= new Set()).add(fila.numero);
       }
     };
     const tnRes = await pool.query(`SELECT t.data FROM pedidos_tn t WHERE t.tn_created_at BETWEEN ($1::date - INTERVAL '365 days') AND ($2::date + INTERVAL '5 days')`, [desde, hasta]);
-    for (const row of tnRes.rows) sumarPedido(filaPedidoTN(row.data, estadosMap[String(row.data.id)] || {}, ovMap[String(row.data.id)]));
+    for (const row of tnRes.rows) {
+      for (const pr of row.data?.products || []) if (pr?.name) nombresCatalogo.push(pr.name);   // c)
+      sumarPedido(filaPedidoTN(row.data, estadosMap[String(row.data.id)] || {}, ovMap[String(row.data.id)]));
+    }
     const manRes = await pool.query("SELECT * FROM pedidos_manuales");
-    for (const r of manRes.rows) sumarPedido(filaPedidoManual(r, estadosMap[r.id] || {}, ovMap[r.id]));
+    for (const r of manRes.rows) {
+      nombresCatalogo.push(...nombresConCodigoTN(r.lineas));   // d)
+      sumarPedido(filaPedidoManual(r, estadosMap[r.id] || {}, ovMap[r.id]));
+    }
 
     const dias = Math.round((Date.parse(hasta + "T00:00:00Z") - Date.parse(desde + "T00:00:00Z")) / 86400000) + 1;
-    const { porInsumo, sinReceta, avisos, insIdx } = await explotarDemandaInsumos(vendidos);
+    const { porInsumo, sinReceta: sinRecetaBase, avisos, insIdx } = await explotarDemandaInsumos(vendidos);
+    const { sinReceta, catalogoDisponible } = await clasificarSinReceta(sinRecetaBase, { nombresCatalogo, pedidosPorNombre });
     const stockByInsumo = await stockPorInsumo(localFiltro);
     const items = Object.entries(porInsumo).map(([iid, utilizado]) => {
       const ins = insIdx[iid] || {};
@@ -5230,7 +5297,7 @@ app.get("/api/insumos/utilizados", stockVer, async (req, res) => {
     }).sort((a, b) => (a.categoria || "").localeCompare(b.categoria || "") || a.nombre.localeCompare(b.nombre));
     const productos = Object.entries(vendidos).map(([producto, cantidad]) => ({ producto, cantidad })).sort((a, b) => b.cantidad - a.cantidad || a.producto.localeCompare(b.producto));
     sinReceta.sort((a, b) => b.cantidad - a.cantidad);
-    res.json({ dias, pedidos, productos, items, sin_receta: sinReceta, avisos });
+    res.json({ dias, pedidos, productos, items, sin_receta: sinReceta, avisos, catalogo_disponible: catalogoDisponible });
   } catch (err) { console.error("Error /api/insumos/utilizados:", err.message); res.status(500).json({ error: err.message }); }
 });
 
