@@ -9484,6 +9484,17 @@ const [facturasMap, setFacturasMap] = useState({});
       const [buscandoTel, setBuscandoTel] = useState(false);
       const timerTel = useRef(null);            // debounce de la búsqueda mientras se tipea
       const ultimaBusquedaTel = useRef("");     // descarta respuestas viejas si el número cambió
+      // "📋 Cargar pedido desde texto" (alta manual): el asistente PRECARGA el formulario; nunca crea el pedido.
+      const [textoPedido, setTextoPedido] = useState("");
+      const [leyendoTexto, setLeyendoTexto] = useState(false);
+      const [errorTexto, setErrorTexto] = useState("");
+      const [lecturaTexto, setLecturaTexto] = useState(null);   // { avisos, pendientes: renglones para elegir / no encontrados } o null
+      const [marcasTexto, setMarcasTexto] = useState(null);     // { campos: [...], valores: {campo: valor precargado} } o null
+      const versionAlta = useRef(0);   // cambia con cada cambio del formulario o del carrito: si cambió mientras se leía el texto, no se pisa
+      useEffect(() => { versionAlta.current++; }, [form, carrito]);
+      useEffect(() => {   // pedido creado → se limpia lo del texto (crearPedido ya resetea el formulario)
+        if (pedidoCreado) { setTextoPedido(""); setLecturaTexto(null); setMarcasTexto(null); setErrorTexto(""); }
+      }, [pedidoCreado]);
       const [comandasImpresas, setComandasImpresas] = useState({});
       const [sobreError, setSobreError] = useState("");
       // Tandas de reparto (Fase 1)
@@ -10550,6 +10561,75 @@ const estaVencido = horaInicio && ahora >= horaInicio && fechaPedido === HOY && 
         && String(clienteTelSel.email || "").toLowerCase().trim() !== String(form.email || "").toLowerCase().trim()
         && normNombre(clienteSugerido.cliente) !== normNombre(clienteTelSel.cliente);
       const textoPedidos = n => `${n} ${Number(n) === 1 ? "pedido" : "pedidos"}`;
+
+      // "📋 Cargar pedido desde texto": manda el texto al server y precarga formulario + carrito con lo que devuelve.
+      // Lo que no vino en el texto queda VACÍO (y en amarillo); productos y precios salen del catálogo (los arma el server).
+      const MAX_TEXTO_PEDIDO = 3000;   // mismo tope que el server (Routes/pedidoDesdeTexto.js)
+      const ASISTENTE_NO_DISPONIBLE = "El asistente no está disponible: cargá el pedido a mano.";   // mismo texto que el server
+      const MEDIOS_COBRAR = ["Efectivo", "Pedidos Ya Efectivo", "Mercado Pago", "Rappi", "MP Delivery", "Pedidos Ya"];
+      async function leerTextoPedido() {
+        const texto = textoPedido.trim();
+        if (!texto || leyendoTexto) return;
+        const hayCargado = carrito.length > 0 || CAMPOS_CLIENTE.some(k => String(form[k] || "").trim());
+        if (hayCargado && !window.confirm("Esto reemplaza los datos y productos que ya cargaste en el formulario. ¿Seguir?")) return;
+        setLeyendoTexto(true); setErrorTexto("");
+        const version = versionAlta.current;
+        try {
+          const { data } = await axios.post(`${API}/api/pedidos/extraer-texto`, { texto }, { timeout: 25000 });
+          // El operador empezó a cargar a mano mientras se leía: no se pisa nada (el texto queda en el cuadro).
+          if (versionAlta.current !== version) { setErrorTexto("Cargaste datos mientras se leía el texto: no se reemplazó nada."); return; }
+          const c = data.campos || {};
+          const nuevo = {
+            cliente: c.cliente || "", telefono: c.telefono || "", email: c.email || "", direccion: c.direccion || "",
+            entreCalles: c.entreCalles || "", barrio: c.barrio || "", zona: c.zona || "", nota: c.nota || "",
+            fecha: c.fecha || "", franjaInicio: c.franjaInicio || "", franjaFin: c.franjaFin || "",
+          };
+          setForm(f => ({
+            ...f, ...nuevo,
+            medioPago: c.medioPago || f.medioPago,
+            cobrar: c.medioPago ? MEDIOS_COBRAR.includes(c.medioPago) : f.cobrar,
+            seccion: c.seccion || f.seccion,
+          }));
+          // Productos con un solo candidato → al carrito (mismo formato que "+ Agregar"); el resto queda para elegir.
+          const items = [];
+          for (const p of data.productos || []) {
+            if (p.estado !== "ok") continue;
+            const k = p.candidatos[0];
+            const ya = items.find(i => i.variantId === k.variantId);
+            if (ya) ya.cantidad += p.cantidad;
+            else items.push({ id: k.id, variantId: k.variantId, nombre: k.nombre, precio: Number(k.precio), cantidad: p.cantidad });
+          }
+          if (data.envio) items.push({ id: "envio", variantId: "envio", nombre: `Envío ${data.envio.nombre}`, precio: data.envio.precio, cantidad: 1, esEnvio: true });
+          setCarrito(items);
+          setEnvioZona(data.envio ? data.envio.nombre : "");
+          const campos = data.marcar || [];
+          setMarcasTexto(campos.length ? { campos, valores: { ...nuevo, medioPago: c.medioPago || form.medioPago, seccion: c.seccion || form.seccion } } : null);
+          setLecturaTexto({ avisos: data.avisos || [], pendientes: (data.productos || []).filter(p => p.estado !== "ok") });
+          // Autocompletar de siempre (solo busca y ofrece "Traer datos…"; no pisa nada).
+          setClienteSugerido(null); setClientesTel([]); ultimaBusquedaTel.current = "";
+          if (nuevo.telefono) buscarClientePorTelefono(nuevo.telefono);
+          if (nuevo.email) buscarClientePorEmail(nuevo.email);
+        } catch (e) {
+          setErrorTexto(e.response?.data?.error || ASISTENTE_NO_DISPONIBLE);   // sin respuesta, 25 s sin contestar o error sin detalle
+        } finally {
+          setLeyendoTexto(false);
+        }
+      }
+      // El operador elige un candidato de un renglón ambiguo → al carrito con la cantidad del texto.
+      function elegirCandidatoTexto(idx, k) {
+        const p = lecturaTexto?.pendientes?.[idx];
+        if (!p) return;
+        setCarrito(prev => {
+          const ya = prev.find(i => i.variantId === k.variantId);
+          if (ya) return prev.map(i => i.variantId === k.variantId ? { ...i, cantidad: i.cantidad + p.cantidad } : i);
+          return [...prev, { id: k.id, variantId: k.variantId, nombre: k.nombre, precio: Number(k.precio), cantidad: p.cantidad }];
+        });
+        setLecturaTexto(l => ({ ...l, pendientes: l.pendientes.filter((_, i) => i !== idx) }));
+      }
+      function descartarPendienteTexto(idx) { setLecturaTexto(l => ({ ...l, pendientes: l.pendientes.filter((_, i) => i !== idx) })); }
+      // Amarillo: campo que no vino en el texto (o a revisar), mientras el operador no lo cambie.
+      const amarillo = k => (marcasTexto && marcasTexto.campos.includes(k) && String(form[k] ?? "") === String(marcasTexto.valores[k] ?? ""))
+        ? { background: "#fff8d6", borderColor: "#e6b800" } : null;
 
       async function crearPedido() {
         if (!form.cliente || carrito.length === 0 || creandoPedidoRef.current) return;
@@ -12380,13 +12460,55 @@ exportarPDF(`pedidos_${tabFin}_${tagFin}.pdf`, tabFin === "entregados" ? "Pedido
                     <button onClick={() => setErrorAlta("")} aria-label="Cerrar aviso" style={{ background: "none", border: "none", color: "#c0392b", cursor: "pointer", fontSize: 14 }}>✕</button>
                   </div>
                 )}
+                <div style={{ ...s.formCard, marginBottom: 16 }}>
+                  <div style={s.formCardTitle}>📋 Cargar pedido desde texto</div>
+                  <div style={{ fontSize: 12, color: "#888", marginBottom: 8 }}>Pegá el mensaje del cliente (WhatsApp, mail…) y tocá "Leer texto": se completa el formulario con lo que dice. No crea el pedido: revisá todo y tocá "✅ Crear pedido".</div>
+                  <textarea style={{ ...s.formInput, width: "100%", boxSizing: "border-box", height: 90, resize: "vertical" }} maxLength={MAX_TEXTO_PEDIDO}
+                    value={textoPedido} onChange={e => setTextoPedido(e.target.value)} placeholder="Pegá acá el mensaje del cliente" />
+                  <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginTop: 6, gap: 8 }}>
+                    <span style={{ fontSize: 11, color: "#aaa" }}>{textoPedido.length}/{MAX_TEXTO_PEDIDO}</span>
+                    <button type="button" onClick={leerTextoPedido} disabled={!textoPedido.trim() || leyendoTexto}
+                      style={{ ...s.btnAgregar, padding: "7px 14px", fontSize: 12, opacity: (!textoPedido.trim() || leyendoTexto) ? 0.5 : 1 }}>
+                      {leyendoTexto ? "Leyendo…" : "Leer texto"}
+                    </button>
+                  </div>
+                  {errorTexto && <div role="alert" style={{ marginTop: 8, fontSize: 12, fontWeight: 600, color: "#c0392b" }}>⚠️ {errorTexto}</div>}
+                  {lecturaTexto && (
+                    <div style={{ marginTop: 10, display: "flex", flexDirection: "column", gap: 6 }}>
+                      {lecturaTexto.avisos.map((a, i) => (
+                        <div key={i} style={{ fontSize: 12, color: "#8a4b00", background: "#fff8d6", border: "1px solid #e6b800", borderRadius: 6, padding: "6px 10px" }}>⚠️ {a}</div>
+                      ))}
+                      {lecturaTexto.pendientes.map((p, i) => (
+                        <div key={i} style={{ fontSize: 12, background: "#fff8d6", border: "1px solid #e6b800", borderRadius: 6, padding: "6px 10px" }}>
+                          <div style={{ display: "flex", justifyContent: "space-between", gap: 8 }}>
+                            <span style={{ fontWeight: 600, color: "#8a4b00" }}>
+                              {p.estado === "elegir" ? `«${p.frase}» x${p.cantidad}: elegí cuál` : `No encontré «${p.frase}» en el catálogo: buscalo abajo o cargalo como producto variable.`}
+                            </span>
+                            <button type="button" onClick={() => descartarPendienteTexto(i)} aria-label="Descartar" style={{ background: "none", border: "none", color: "#8a4b00", cursor: "pointer" }}>✕</button>
+                          </div>
+                          {p.estado === "elegir" && (
+                            <div style={{ display: "flex", flexWrap: "wrap", gap: 6, marginTop: 6 }}>
+                              {p.candidatos.map(k => (
+                                <button key={k.variantId} type="button" onClick={() => elegirCandidatoTexto(i, k)}
+                                  style={{ fontSize: 12, padding: "4px 8px", borderRadius: 6, border: "1px solid #F68B32", background: "#fff", color: "#333", cursor: "pointer" }}>
+                                  {k.nombre} — ${Number(k.precio).toLocaleString("es-AR")}
+                                </button>
+                              ))}
+                            </div>
+                          )}
+                        </div>
+                      ))}
+                      {marcasTexto && <div style={{ fontSize: 11, color: "#888" }}>En amarillo: lo que no venía en el texto o hay que revisar.</div>}
+                    </div>
+                  )}
+                </div>
                 <div style={s.formCard}>
                   <div style={s.formCardTitle}>👤 Datos del cliente</div>
                   <div style={s.formGrid}>
-                    <div style={s.formBloque}><label style={s.formLabel}>Nombre *</label><input style={s.formInput} value={form.cliente} onChange={e => setForm(f => ({...f, cliente: e.target.value}))} placeholder="Nombre completo" /></div>
+                    <div style={s.formBloque}><label style={s.formLabel}>Nombre *</label><input style={{ ...s.formInput, ...amarillo("cliente") }} value={form.cliente} onChange={e => setForm(f => ({...f, cliente: e.target.value}))} placeholder="Nombre completo" /></div>
                     <div style={s.formBloque}>
                       <label style={s.formLabel}>Teléfono</label>
-                      <input style={s.formInput} value={form.telefono} onChange={e => cambiarTelefono(e.target.value)} onBlur={() => buscarClientePorTelefono(form.telefono)} placeholder="+54 11..." />
+                      <input style={{ ...s.formInput, ...amarillo("telefono") }} value={form.telefono} onChange={e => cambiarTelefono(e.target.value)} onBlur={() => buscarClientePorTelefono(form.telefono)} placeholder="+54 11..." />
                       {buscandoTel && <div style={{ fontSize: 11, color: "#888", marginTop: 4 }}>Buscando cliente…</div>}
                       {clientesTel.length > 0 && (
                         <div style={{ marginTop: 6, display: "flex", flexDirection: "column", gap: 6, alignItems: "flex-start" }}>
@@ -12407,7 +12529,7 @@ exportarPDF(`pedidos_${tabFin}_${tagFin}.pdf`, tabFin === "entregados" ? "Pedido
                     </div>
                     <div style={{ ...s.formBloque, gridColumn: "span 2" }}>
                       <label style={s.formLabel}>Email (opcional, se envía confirmación automática)</label>
-                      <input type="email" style={s.formInput} value={form.email || ""}
+                      <input type="email" style={{ ...s.formInput, ...amarillo("email") }} value={form.email || ""}
                         onChange={e => { setForm(f => ({...f, email: e.target.value})); if (clienteSugerido) setClienteSugerido(null); }}
                         onBlur={() => buscarClientePorEmail(form.email)}
                         placeholder="cliente@ejemplo.com" />
@@ -12427,15 +12549,15 @@ exportarPDF(`pedidos_${tabFin}_${tagFin}.pdf`, tabFin === "entregados" ? "Pedido
                         </div>
                       )}
                     </div>
-                    <div style={{ ...s.formBloque, gridColumn: "span 2" }}><label style={s.formLabel}>Dirección</label><input style={s.formInput} value={form.direccion} onChange={e => setForm(f => ({...f, direccion: e.target.value}))} placeholder="Calle y número" /></div>
-                    <div style={{ ...s.formBloque, gridColumn: "span 2" }}><label style={s.formLabel}>Entre calles</label><input style={s.formInput} value={form.entreCalles || ""} onChange={e => setForm(f => ({...f, entreCalles: e.target.value}))} placeholder="ej: Entre Gorriti y Cabrera" /></div>
-                    <div style={s.formBloque}><label style={s.formLabel}>Barrio</label><input style={s.formInput} value={form.barrio} onChange={e => setForm(f => ({...f, barrio: e.target.value}))} placeholder="Barrio" /></div>
-                    <div style={s.formBloque}><label style={s.formLabel}>Zona de entrega</label><input style={s.formInput} value={form.zona} onChange={e => setForm(f => ({...f, zona: e.target.value}))} placeholder="ej: CABA, Zona Norte 1..." /></div>
+                    <div style={{ ...s.formBloque, gridColumn: "span 2" }}><label style={s.formLabel}>Dirección</label><input style={{ ...s.formInput, ...amarillo("direccion") }} value={form.direccion} onChange={e => setForm(f => ({...f, direccion: e.target.value}))} placeholder="Calle y número" /></div>
+                    <div style={{ ...s.formBloque, gridColumn: "span 2" }}><label style={s.formLabel}>Entre calles</label><input style={{ ...s.formInput, ...amarillo("entreCalles") }} value={form.entreCalles || ""} onChange={e => setForm(f => ({...f, entreCalles: e.target.value}))} placeholder="ej: Entre Gorriti y Cabrera" /></div>
+                    <div style={s.formBloque}><label style={s.formLabel}>Barrio</label><input style={{ ...s.formInput, ...amarillo("barrio") }} value={form.barrio} onChange={e => setForm(f => ({...f, barrio: e.target.value}))} placeholder="Barrio" /></div>
+                    <div style={s.formBloque}><label style={s.formLabel}>Zona de entrega</label><input style={{ ...s.formInput, ...amarillo("zona") }} value={form.zona} onChange={e => setForm(f => ({...f, zona: e.target.value}))} placeholder="ej: CABA, Zona Norte 1..." /></div>
                     <div style={s.formBloque}><label style={{ ...s.formLabel, fontSize: 14, fontWeight: 800, color: "#F68B32" }}>Área (opcional)</label><select style={{ ...s.formInput, ...(areaManual ? { background: "#fff3e6", borderColor: "#F68B32", fontWeight: 700 } : {}) }} value={areaManual} onChange={e => setAreaManual(e.target.value)}><option value="">(sin asignar)</option>{[1,2,3,4,5,6,7,8,9,10].map(n => <option key={n} value={String(n)}>Área {n}</option>)}</select></div>
-                    <div style={s.formBloque}><label style={s.formLabel}>Fecha de entrega</label><input type="date" style={s.formInput} value={form.fecha} onChange={e => setForm(f => ({...f, fecha: e.target.value}))} /></div>
-    <div style={s.formBloque}><label style={s.formLabel}>Horario</label><div style={{ display: "flex", gap: 6, alignItems: "center" }}><input type="time" style={{ ...s.formInput, flex: 1 }} value={form.franjaInicio} onChange={e => setForm(f => ({...f, franjaInicio: e.target.value}))} /><span style={{ color: "#888", fontSize: 14 }}>–</span><input type="time" style={{ ...s.formInput, flex: 1 }} value={form.franjaFin} onChange={e => setForm(f => ({...f, franjaFin: e.target.value}))} /></div></div>
-                    <div style={s.formBloque}><label style={s.formLabel}>Medio de pago</label><select style={s.formInput} value={form.medioPago} onChange={e => { const m = e.target.value; setForm(f => ({...f, medioPago: m, cobrar: ["Efectivo", "Pedidos Ya Efectivo", "Mercado Pago", "Rappi", "MP Delivery", "Pedidos Ya"].includes(m)})); }}>{MEDIOS_PAGO.map(m => <option key={m}>{m}</option>)}</select></div>
-                    <div style={s.formBloque}><label style={{ ...s.formLabel, color: "#F68B32", fontWeight: 700 }}>ELEGIR SUCURSAL</label><select style={s.formInput} value={form.seccion} onChange={e => setForm(f => ({...f, seccion: e.target.value}))}>{TABS.filter(t => t.id !== "nuevo").map(t => <option key={t.id} value={t.id}>{t.label.replace(/🏪|🚚/g, "").trim()}</option>)}</select></div>
+                    <div style={s.formBloque}><label style={s.formLabel}>Fecha de entrega</label><input type="date" style={{ ...s.formInput, ...amarillo("fecha") }} value={form.fecha} onChange={e => setForm(f => ({...f, fecha: e.target.value}))} /></div>
+    <div style={s.formBloque}><label style={s.formLabel}>Horario</label><div style={{ display: "flex", gap: 6, alignItems: "center" }}><input type="time" style={{ ...s.formInput, flex: 1, ...amarillo("franjaInicio") }} value={form.franjaInicio} onChange={e => setForm(f => ({...f, franjaInicio: e.target.value}))} /><span style={{ color: "#888", fontSize: 14 }}>–</span><input type="time" style={{ ...s.formInput, flex: 1, ...amarillo("franjaFin") }} value={form.franjaFin} onChange={e => setForm(f => ({...f, franjaFin: e.target.value}))} /></div></div>
+                    <div style={s.formBloque}><label style={s.formLabel}>Medio de pago</label><select style={{ ...s.formInput, ...amarillo("medioPago") }} value={form.medioPago} onChange={e => { const m = e.target.value; setForm(f => ({...f, medioPago: m, cobrar: ["Efectivo", "Pedidos Ya Efectivo", "Mercado Pago", "Rappi", "MP Delivery", "Pedidos Ya"].includes(m)})); }}>{MEDIOS_PAGO.map(m => <option key={m}>{m}</option>)}</select></div>
+                    <div style={s.formBloque}><label style={{ ...s.formLabel, color: "#F68B32", fontWeight: 700 }}>ELEGIR SUCURSAL</label><select style={{ ...s.formInput, ...amarillo("seccion") }} value={form.seccion} onChange={e => setForm(f => ({...f, seccion: e.target.value}))}>{TABS.filter(t => t.id !== "nuevo").map(t => <option key={t.id} value={t.id}>{t.label.replace(/🏪|🚚/g, "").trim()}</option>)}</select></div>
                     <div style={{ ...s.formBloque, gridColumn: "span 2" }}><label style={s.formLabel}>Nota</label><textarea style={{ ...s.formInput, height: 60, resize: "vertical" }} value={form.nota} onChange={e => setForm(f => ({...f, nota: e.target.value}))} placeholder="Nota adicional..." /></div>
                     <div style={{ ...s.formBloque, gridColumn: "span 2" }}>
                       <label style={{ display: "flex", alignItems: "center", gap: 8, cursor: "pointer", fontSize: 12 }}>

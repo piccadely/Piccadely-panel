@@ -160,6 +160,16 @@ Despachar y cerrar la tanda: ☰ → "🚚 Tandas activas" (o el botón "🚚 Ta
 ## 3. Nuevo pedido manual
 
 Pestaña "➕ Nuevo pedido" (todos menos solo lectura; el comercial también).
+0. Opcional, "📋 Cargar pedido desde texto": pegá el mensaje del cliente (WhatsApp, mail; hasta 3000 caracteres) y tocá "Leer texto" (mientras lee dice "Leyendo…"). El asistente completa el formulario y el pedido con lo que dice el texto; NO crea el pedido: revisá todo y tocá "✅ Crear pedido" como siempre.
+   - Nombre y teléfono son de quien recibe. Si el texto nombra a otra persona que compra, queda en "Nota" como "Compra: …". Los datos extra de la dirección (quinta, country, lote) también van a "Nota".
+   - Lo que no venía en el texto queda vacío y en amarillo, igual que "Medio de pago" y "ELEGIR SUCURSAL" si quedaron como estaban (el amarillo se va cuando lo cambiás). La fecha queda vacía si el texto no la dice; si el día de la semana no coincide con la fecha, sale el aviso y la fecha queda en amarillo para revisar.
+   - Productos: solo del catálogo, con el mismo precio que "+ Agregar", siempre el producto por tamaño ("Comilona XL", "Anita de Baires Nueva Chica"), nunca los de marketplace ("… MKP"). Si hay varias opciones (por ejemplo, no dice el tamaño) sale «…»: elegí cuál, con un botón por opción. Si no lo encuentra, sale "No encontré «…» en el catálogo": buscalo abajo o cargalo como producto variable. Con "✕" descartás el aviso.
+   - Envío: si reconoce la localidad, carga "Zona de entrega" y el envío de esa zona en "Agregar envío". Si no la reconoce, es ambigua o está fuera de la zona de envíos, lo avisa y el envío lo elegís a mano.
+   - Después de leer, busca el cliente por teléfono y email como siempre ("📋 Traer datos de …").
+   - Si ya habías cargado algo, pregunta antes de reemplazarlo. Si el texto trae órdenes para el asistente, no las sigue y avisa "El texto traía instrucciones dirigidas al asistente: se ignoraron."
+   - Hay un máximo de lecturas por minuto y por día; si lo pasás, sale el aviso y el pedido se carga a mano.
+   - Si el asistente no responde o tarda más de unos 25 segundos, sale "El asistente no está disponible: cargá el pedido a mano." El resto de la pantalla sigue funcionando normal.
+   - Si mientras dice "Leyendo…" empezás a cargar datos o productos a mano, no se pisa nada: sale "Cargaste datos mientras se leía el texto: no se reemplazó nada." y el texto queda en el cuadro para volver a tocar "Leer texto".
 1. "👤 Datos del cliente": "Nombre *" (obligatorio), "Teléfono", "Email (opcional, se envía confirmación automática)", "Dirección", "Entre calles", "Barrio", "Zona de entrega" (texto), "Área (opcional)", "Fecha de entrega" (hoy por defecto), "Horario" (desde – hasta; si no cargás los dos queda "Sin franja"), "Medio de pago", "ELEGIR SUCURSAL" (Retiro/Delivery A. Thomas/French), "Nota".
    - Al escribir el teléfono (8 dígitos o más) o el email, busca el cliente: "Cliente encontrado: …". Tocá "📋 Traer datos de … (completa solo lo vacío)" para completar lo que falta. Si hay varios con ese teléfono, elegí cuál.
 2. Checkbox "Cobrar en entrega" (se marca solo con Efectivo, Pedidos Ya Efectivo, Mercado Pago, Rappi, MP Delivery y Pedidos Ya; se puede cambiar) y "🏢 Pedido corporativo".

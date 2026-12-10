@@ -115,6 +115,7 @@ export function setupAuth(app, pool, mailTransporter) {
     ["GET", /^\/api\/(orders|estados|pedidos-manuales|repartidores|tandas|facturas-all)$/], ["GET", /^\/api\/pedidos\/productos-all$/],
     // alta manual: catálogo, autocompletar por email / teléfono y el alta (con su estado inicial)
     ["GET", /^\/api\/(products|categories)$/], ["GET", /^\/api\/clientes\/(buscar|buscar-telefono)$/], ["POST", /^\/api\/pedidos-manuales$/],
+    ["POST", /^\/api\/pedidos\/extraer-texto$/],   // "Cargar pedido desde texto": solo precarga el formulario
     // Clientes: lista, ficha, seguimientos y notas (el Excel se arma en el front con la lista)
     ["GET", /^\/api\/clientes$/], ["GET", /^\/api\/clientes\/(ficha|seguimientos)$/],
     ["POST", /^\/api\/clientes\/notas$/], ["POST", /^\/api\/clientes\/notas\/[0-9]+\/(hecho|anular)$/],

@@ -21,6 +21,7 @@ import { createRequire } from "module";
 import { normalizarProducto, calcularEnvioTN, esExcluidoProduccion, esBasuraVenta, claveProducto, tabReglaLocalTN } from "./productos-normalizacion.js"; // clave canónica + costo de envío TN + filtros de producción, compartidos con el front
 import { sanitizarRenglones, resumenRenglones, conciliar, reconstruirRenglones, renglonesDeTN, lineasCrudasTN, detalleTusFacturas, totalFacturado, renglonUnico } from "./facturacion-renglones.js"; // renglones del pedido para facturar, compartidos con el front
 import { getProductosTN } from "./Routes/tnCatalogo.js";
+import { MAX_TEXTO as MAX_TEXTO_PEDIDO, NO_DISPONIBLE as ASISTENTE_NO_DISPONIBLE, catalogoParaTexto, extraerConModelo, armarResultado, crearLimitador, hoyArgentina } from "./Routes/pedidoDesdeTexto.js"; // "Cargar pedido desde texto" (alta manual)
 const requireCJS = createRequire(import.meta.url); // server.js es ESM; require solo para el JSON de polígonos
 const { Pool } = pg;
 
@@ -2270,6 +2271,35 @@ app.post("/api/pedidos-manuales", requireAuth, async (req, res) => {
     res.status(500).json({ error: "No se pudo guardar el pedido (no quedó cargado). Reintentá." });
   } finally {
     if (client) client.release();
+  }
+});
+
+// ─── CARGAR PEDIDO DESDE TEXTO (alta manual) ───────────────────────────
+// El operador pega el mensaje del cliente y recibe los campos para PRECARGAR el formulario de "➕ Nuevo pedido".
+// Solo lee: no escribe en la base ni crea el pedido (eso sigue siendo POST /api/pedidos-manuales, que no se toca).
+// Productos solo del catálogo de TN y con su precio de catálogo (lo arma Routes/pedidoDesdeTexto.js, no el modelo).
+// Mismos usuarios que pueden dar de alta (solo_lectura y modo emergencia quedan afuera por el gate de auth.js; el crm
+// lo tiene en su lista cerrada). Límite por usuario: 20 por minuto y 400 por día. No se loguea el texto (datos personales).
+const consumirLecturaTexto = crearLimitador({ porMinuto: 20, porDia: 400 });
+app.post("/api/pedidos/extraer-texto", requireAuth, async (req, res) => {
+  const texto = typeof req.body?.texto === "string" ? req.body.texto : "";
+  if (!texto.trim()) return res.status(400).json({ error: "Pegá el texto del pedido." });
+  if (texto.length > MAX_TEXTO_PEDIDO) return res.status(400).json({ error: `El texto es muy largo (máximo ${MAX_TEXTO_PEDIDO} caracteres).` });
+  if (!process.env.ANTHROPIC_API_KEY) return res.status(503).json({ error: ASISTENTE_NO_DISPONIBLE });
+  const uso = consumirLecturaTexto(String(req.user?.id ?? req.user?.username ?? "sin-usuario"));
+  if (!uso.ok) {
+    return res.status(429).json({ error: uso.motivo === "minuto"
+      ? `Demasiadas lecturas seguidas: esperá ${uso.reintentarEn} s y probá de nuevo.`
+      : "Llegaste al máximo de lecturas por hoy: cargá el pedido a mano." });
+  }
+  try {
+    const catalogo = catalogoParaTexto(TN_ENABLED ? await getProductosTN() : []);
+    const hoy = hoyArgentina();
+    const salida = await extraerConModelo({ texto, catalogo, hoy });
+    res.json(armarResultado(salida, { catalogo, hoy }));
+  } catch (err) {
+    console.error("Error /api/pedidos/extraer-texto:", err.status ? `HTTP ${err.status}` : "", err.message);
+    res.status(502).json({ error: err.mensajeUsuario || ASISTENTE_NO_DISPONIBLE });   // catálogo de TN caído, etc.
   }
 });
 
