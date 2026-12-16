@@ -21,6 +21,7 @@ import { createRequire } from "module";
 import { normalizarProducto, calcularEnvioTN, esExcluidoProduccion, esBasuraVenta, claveProducto, tabReglaLocalTN } from "./productos-normalizacion.js"; // clave canónica + costo de envío TN + filtros de producción, compartidos con el front
 import { sanitizarRenglones, resumenRenglones, conciliar, reconstruirRenglones, renglonesDeTN, lineasCrudasTN, detalleTusFacturas, totalFacturado, renglonUnico } from "./facturacion-renglones.js"; // renglones del pedido para facturar, compartidos con el front
 import { getProductosTN } from "./Routes/tnCatalogo.js";
+import { validarSeedEstricto, importarSeedCajas } from "./recetas-seed.js";
 import { MAX_TEXTO as MAX_TEXTO_PEDIDO, NO_DISPONIBLE as ASISTENTE_NO_DISPONIBLE, catalogoParaTexto, extraerConModelo, armarResultado, crearLimitador, hoyArgentina } from "./Routes/pedidoDesdeTexto.js"; // "Cargar pedido desde texto" (alta manual)
 const requireCJS = createRequire(import.meta.url); // server.js es ESM; require solo para el JSON de polígonos
 const { Pool } = pg;
@@ -644,14 +645,14 @@ async function crearEsquema(pool) {
   await pool.query(`CREATE TABLE IF NOT EXISTS recetas (
     id SERIAL PRIMARY KEY,
     nombre TEXT NOT NULL UNIQUE,
-    tipo TEXT NOT NULL CHECK (tipo IN ('producto','modulo','combo')),
+    tipo TEXT NOT NULL CHECK (tipo IN ('producto','modulo','combo','semielaborado')),
     activo BOOLEAN NOT NULL DEFAULT true,
     notas TEXT,
     created_at TIMESTAMP DEFAULT NOW()
   );`);
-  // Fase 3a: sumar 'combo' al CHECK en bases ya creadas (idempotente).
+  // Fase 3a: sumar 'combo' (y después 'semielaborado') al CHECK en bases ya creadas (idempotente).
   await pool.query(`ALTER TABLE recetas DROP CONSTRAINT IF EXISTS recetas_tipo_check;`);
-  await pool.query(`ALTER TABLE recetas ADD CONSTRAINT recetas_tipo_check CHECK (tipo IN ('producto','modulo','combo'));`);
+  await pool.query(`ALTER TABLE recetas ADD CONSTRAINT recetas_tipo_check CHECK (tipo IN ('producto','modulo','combo','semielaborado'));`);
   await pool.query(`CREATE TABLE IF NOT EXISTS receta_productos (
     id SERIAL PRIMARY KEY,
     receta_id INTEGER NOT NULL REFERENCES recetas(id),
@@ -4862,41 +4863,10 @@ async function insertarLineasReceta(client, recetaId, lineas) {
 const SEEDS_RECETAS = {
   inicial: { archivo: "./recetas_seed.json", estricto: false },
   navidad_2026: { archivo: "./recetas_navidad_2026_seed.json", estricto: true },
+  // Semielaborados Marketdely + cajas 2026 + líneas nuevas de las 6 de Navidad (ver importarSeedCajas).
+  cajas_2026: { archivo: "./recetas_cajas_2026_seed.json", cajas: true },
 };
-const nombreInsumoComparable = (s) => String(s || "").normalize("NFD").replace(/\p{M}/gu, "").replace(/\s+/g, " ").trim().toLowerCase();
-
-// Seed estricto: devuelve { conflictos, aCrear }. Con algún conflicto no se escribe nada.
-//  - insumo "existente": el código tiene que estar en el maestro, activo, con ese nombre y unidad.
-//  - insumo nuevo: si el código ya existe tiene que ser el mismo (nombre y unidad); si no existe, el nombre
-//    no puede estar usado por otro código. Se crea sin precio.
-//  - cada línea de receta usa un código declarado en "insumos" y el modo va con la unidad (gramos ↔ g, unidades ↔ unidad).
-function validarSeedEstricto(seed, insumosMaestro) {
-  const conflictos = [], aCrear = [];
-  const porCodigo = {}; for (const i of insumosMaestro) if (i.codigo != null) porCodigo[i.codigo] = i;
-  const porNombre = {}; for (const i of insumosMaestro) (porNombre[nombreInsumoComparable(i.nombre)] ||= []).push(i);
-  const declarados = {};
-  for (const s of (seed.insumos || [])) {
-    declarados[s.codigo] = s;
-    const m = porCodigo[s.codigo];
-    if (m) {
-      if (nombreInsumoComparable(m.nombre) !== nombreInsumoComparable(s.nombre)) conflictos.push(`Código ${s.codigo}: en el maestro es «${m.nombre}», el seed espera «${s.nombre}».`);
-      else if (m.unidad !== s.unidad) conflictos.push(`Código ${s.codigo} («${m.nombre}»): en el maestro es por ${m.unidad === "g" ? "peso" : "unidad"}, el seed espera ${s.unidad === "g" ? "peso" : "unidad"}.`);
-      else if (m.activo === false) conflictos.push(`Código ${s.codigo} («${m.nombre}») está dado de baja en el maestro.`);
-    } else if (s.existente) {
-      conflictos.push(`Código ${s.codigo} («${s.nombre}») no existe en el maestro.`);
-    } else {
-      const otro = (porNombre[nombreInsumoComparable(s.nombre)] || [])[0];
-      if (otro) conflictos.push(`«${s.nombre}» ya existe en el maestro con el código ${otro.codigo ?? "(sin código)"}; el seed lo crea con el ${s.codigo}.`);
-      else aCrear.push(s);
-    }
-  }
-  for (const rc of (seed.recetas || [])) for (const ln of (rc.lineas || [])) {
-    const d = declarados[ln.codigo];
-    if (!d) { conflictos.push(`Código ${ln.codigo} (en "${rc.nombre}") no está en la lista de insumos del seed.`); continue; }
-    if ((ln.modo === "gramos") !== (d.unidad === "g")) conflictos.push(`Código ${ln.codigo} (en "${rc.nombre}"): modo ${ln.modo} no va con un insumo por ${d.unidad === "g" ? "peso" : "unidad"}.`);
-  }
-  return { conflictos: [...new Set(conflictos)], aCrear };
-}
+// validarSeedEstricto (insumos del seed contra el maestro) e importarSeedCajas viven en recetas-seed.js.
 
 // Importación de recetas desde un seed (idempotente por nombre). body.seed: clave de SEEDS_RECETAS (por defecto "inicial").
 app.post("/api/recetas/importar-inicial", requireAdmin, async (req, res) => {
@@ -4905,6 +4875,24 @@ app.post("/api/recetas/importar-inicial", requireAdmin, async (req, res) => {
   let seed;
   try { seed = requireCJS(def.archivo); }
   catch (e) { return res.status(500).json({ error: `No se pudo leer ${def.archivo.replace("./", "")}` }); }
+  if (def.cajas) {
+    let client;
+    try {
+      client = await pool.connect();
+      await client.query("BEGIN");
+      const r = await importarSeedCajas(client, seed, { avisoReemplazar: 'Primero hay que correr "Importar recetas Navidad 2026".' });
+      if (!r.ok) { await client.query("ROLLBACK"); return res.status(r.status).json({ error: r.error, conflictos: r.conflictos }); }
+      await client.query("COMMIT");
+      res.json({ ok: true, resumen: r.resumen });
+      const z = r.resumen;
+      registrarAuditoria(req.body?.usuario, "recetas_importar", "recetas", 0, { seed: req.body?.seed, insumos: z.insumos_creados.length, semielaborados: z.semielaborados_creados, recetas: z.recetas_creadas, salteadas: z.salteadas, reemplazadas: z.reemplazadas.map(x => x.nombre), vinculadas: z.vinculadas, vinculos_conflicto: z.vinculos_conflicto.length });
+    } catch (e) {
+      if (client) await client.query("ROLLBACK").catch(() => {});
+      console.error("Error importar seed de cajas:", e.message);
+      res.status(500).json({ error: "Error importando: " + e.message });
+    } finally { if (client) client.release(); }
+    return;
+  }
   const resumen = { modulos_creados: 0, recetas_creadas: 0, salteadas: 0, salteadas_nombres: [], vinculadas: 0, errores: [] };
   let client;
   try {
@@ -5067,7 +5055,7 @@ app.get("/api/recetas", stockVer, async (req, res) => {
 app.post("/api/recetas", requireAdmin, async (req, res) => {
   const b = req.body || {};
   if (!b.nombre || !String(b.nombre).trim()) return res.status(400).json({ error: "El nombre es obligatorio." });
-  if (!["producto", "modulo"].includes(b.tipo)) return res.status(400).json({ error: "Tipo inválido (producto o modulo)." });
+  if (!["producto", "modulo", "semielaborado"].includes(b.tipo)) return res.status(400).json({ error: "Tipo inválido (producto, modulo o semielaborado)." });
   let client;
   try {
     client = await pool.connect();
@@ -5100,7 +5088,7 @@ app.post("/api/recetas", requireAdmin, async (req, res) => {
 app.patch("/api/recetas/:id", requireAdmin, async (req, res) => {
   const b = req.body || {};
   const id = Number(req.params.id);
-  if (b.tipo !== undefined && !["producto", "modulo"].includes(b.tipo)) return res.status(400).json({ error: "Tipo inválido." });
+  if (b.tipo !== undefined && !["producto", "modulo", "semielaborado"].includes(b.tipo)) return res.status(400).json({ error: "Tipo inválido." });
   if (Array.isArray(b.lineas) && b.lineas.some(l => Number(l.subreceta_id) === id)) return res.status(400).json({ error: "Un módulo no puede incluirse a sí mismo." });
   let client;
   try {
@@ -5180,7 +5168,7 @@ async function indiceVinculos(exec = pool) {
   return idx;
 }
 
-// Productos vinculados a una receta (producto o combo; los módulos no se venden).
+// Productos vinculados a una receta (producto, semielaborado o combo; los módulos no se venden).
 app.post("/api/recetas/:id/productos", requireAdmin, async (req, res) => {
   const { nombre, usuario } = req.body || {};
   if (!nombre || !String(nombre).trim()) return res.status(400).json({ error: "Falta el nombre del producto." });
@@ -5189,7 +5177,7 @@ app.post("/api/recetas/:id/productos", requireAdmin, async (req, res) => {
   try {
     const rec = await pool.query("SELECT id, nombre, tipo, activo FROM recetas WHERE id = $1", [req.params.id]);
     if (rec.rows.length === 0) return res.status(404).json({ error: "Receta no encontrada." });
-    if (rec.rows[0].tipo === "modulo") return res.status(400).json({ error: "Los módulos no se venden: vinculá el producto a una receta de producto o a un combo." });
+    if (rec.rows[0].tipo === "modulo") return res.status(400).json({ error: "Los módulos no se venden: vinculá el producto a una receta de producto, a un semielaborado o a un combo." });
     const dup = (await indiceVinculos()).get(clave);
     if (dup && dup.receta_id === rec.rows[0].id) return res.status(409).json({ error: `Ese producto ya está vinculado a esta receta ("${dup.producto_nombre}").` });
     if (dup && dup.activo) return res.status(409).json({ error: `Ese producto ya está vinculado a la receta "${dup.receta}". Desvinculalo ahí primero.` });

@@ -1,4 +1,4 @@
-import { useState, useEffect, useRef, useMemo, useSyncExternalStore } from "react";
+import { Fragment, useState, useEffect, useRef, useMemo, useSyncExternalStore } from "react";
     import axios from "axios";
     import * as XLSX from "xlsx";
     import jsPDF from "jspdf";
@@ -5397,6 +5397,7 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
       const [importando, setImportando] = useState(false);
       const [importResumen, setImportResumen] = useState(null);
       const [importandoNavidad, setImportandoNavidad] = useState(false);
+      const [importandoCajas, setImportandoCajas] = useState(false);
       const [importandoCombos, setImportandoCombos] = useState(false);
       const [combosResumen, setCombosResumen] = useState(null);
       const [importandoVinculos, setImportandoVinculos] = useState(false);
@@ -5516,6 +5517,17 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
         }
         setImportandoNavidad(false);
       }
+      async function importarCajas() {
+        if (!window.confirm("Importar cajas 2026: crea los semielaborados Marketdely, las 8 cajas y los insumos nuevos (sin precio), cambia las líneas de las 6 cajas de Navidad para que usen los semielaborados y vincula cada receta a su producto de la tienda. Si algún insumo o componente no coincide no se importa nada. Lo que ya existe (por nombre) no se toca. ¿Continuar?")) return;
+        setImportandoCajas(true);
+        try { const r = await axios.post(`${API}/api/recetas/importar-inicial`, { usuario: usuario.nombre_completo, seed: "cajas_2026" }); setImportResumen({ ...r.data.resumen, titulo: "Importación cajas 2026" }); await cargar(); }
+        catch (err) {
+          const d = err.response?.data;
+          if (d?.error && Array.isArray(d.conflictos)) setImportResumen({ titulo: "Importación cajas 2026", bloqueado: d.error, conflictos: d.conflictos });
+          else mostrarMensaje(d?.error || "Error importando", "error");
+        }
+        setImportandoCajas(false);
+      }
       async function importarCombos() {
         if (!window.confirm("Importar los combos desde el archivo semilla. Los combos con recetas faltantes quedan pendientes; los que ya existan se saltean. ¿Continuar?")) return;
         setImportandoCombos(true);
@@ -5550,7 +5562,7 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
               <div style={{ display: "flex", gap: 12, flexWrap: "wrap" }}>
                 <div style={{ flex: "2 1 300px" }}><label style={{ fontSize: 12, color: "#888" }}>Nombre</label><input style={inp} value={editando.nombre} onChange={e => setEd("nombre", e.target.value)} disabled={!puedeEditar} /></div>
                 <div style={{ flex: "1 1 140px" }}><label style={{ fontSize: 12, color: "#888" }}>Tipo</label>
-                  <select style={inp} value={editando.tipo} onChange={e => setEd("tipo", e.target.value)} disabled={!puedeEditar}><option value="producto">Producto</option><option value="modulo">Módulo</option><option value="combo">Combo</option></select>
+                  <select style={inp} value={editando.tipo} onChange={e => setEd("tipo", e.target.value)} disabled={!puedeEditar}><option value="producto">Producto</option><option value="semielaborado">Semi elaborado</option><option value="modulo">Módulo</option><option value="combo">Combo</option></select>
                 </div>
               </div>
 
@@ -5594,6 +5606,9 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
                           <option value="">Elegir componente…</option>
                           <optgroup label="Módulos">
                             {recetas.filter(r => r.tipo === "modulo" && r.id !== editando.id).map(r => <option key={r.id} value={r.id}>{r.nombre}</option>)}
+                          </optgroup>
+                          <optgroup label="Semi Elaborados">
+                            {recetas.filter(r => r.tipo === "semielaborado" && r.id !== editando.id).map(r => <option key={r.id} value={r.id}>{r.nombre}</option>)}
                           </optgroup>
                           <optgroup label="Productos">
                             {recetas.filter(r => r.tipo === "producto" && r.id !== editando.id).map(r => <option key={r.id} value={r.id}>{r.nombre}</option>)}
@@ -5647,8 +5662,10 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
             <div style={{ display: "flex", gap: 8, flexWrap: "wrap" }}>
               {puedeEditar && <button style={{ fontSize: 12, fontWeight: 600, padding: "8px 14px", borderRadius: 8, border: "none", background: "#F68B32", color: "#fff", cursor: "pointer" }} onClick={() => abrirNuevo("producto")}>+ Nueva receta</button>}
               {puedeEditar && <button style={{ fontSize: 12, fontWeight: 600, padding: "8px 14px", borderRadius: 8, border: "1px solid #ddd", background: "#fff", color: "#555", cursor: "pointer" }} onClick={() => abrirNuevo("modulo")}>+ Módulo</button>}
+              {puedeEditar && <button style={{ fontSize: 12, fontWeight: 600, padding: "8px 14px", borderRadius: 8, border: "1px solid #ddd", background: "#fff", color: "#555", cursor: "pointer" }} onClick={() => abrirNuevo("semielaborado")}>+ Semi elaborado</button>}
               {puedeEditar && <button style={{ fontSize: 12, padding: "8px 14px", borderRadius: 8, border: "1px solid #1d4ed8", background: "#dbeafe", color: "#1d4ed8", cursor: importando ? "default" : "pointer" }} disabled={importando} onClick={importar}>{importando ? "Importando…" : "Importar recetas iniciales"}</button>}
               {puedeEditar && <button style={{ fontSize: 12, padding: "8px 14px", borderRadius: 8, border: "1px solid #b91c1c", background: "#fdecea", color: "#b91c1c", cursor: importandoNavidad ? "default" : "pointer" }} disabled={importandoNavidad} onClick={importarNavidad}>{importandoNavidad ? "Importando…" : "Importar recetas Navidad 2026"}</button>}
+              {puedeEditar && <button style={{ fontSize: 12, padding: "8px 14px", borderRadius: 8, border: "1px solid #b45309", background: "#fef3c7", color: "#b45309", cursor: importandoCajas ? "default" : "pointer" }} disabled={importandoCajas} onClick={importarCajas}>{importandoCajas ? "Importando…" : "Importar cajas 2026"}</button>}
               {puedeEditar && <button style={{ fontSize: 12, padding: "8px 14px", borderRadius: 8, border: "1px solid #8e44ad", background: "#f3e8fb", color: "#8e44ad", cursor: importandoCombos ? "default" : "pointer" }} disabled={importandoCombos} onClick={importarCombos}>{importandoCombos ? "Importando…" : "Importar combos"}</button>}
               {puedeEditar && <button style={{ fontSize: 12, padding: "8px 14px", borderRadius: 8, border: "1px solid #0f766e", background: "#e6f6f4", color: "#0f766e", cursor: importandoVinculos ? "default" : "pointer" }} disabled={importandoVinculos} onClick={importarVinculos}>{importandoVinculos ? "Importando…" : "Importar vínculos"}</button>}
               <button style={{ fontSize: 13, padding: "8px 16px", borderRadius: 8, border: "1px solid #ddd", background: "#fff", cursor: "pointer" }} onClick={onVolver}>← Volver</button>
@@ -5660,7 +5677,7 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
           <div style={{ display: "flex", alignItems: "center", gap: 8, marginBottom: 14, flexWrap: "wrap" }}>
             <input style={{ fontSize: 13, padding: "6px 10px", borderRadius: 8, border: "1px solid #ddd", flex: "1 1 220px" }} placeholder="Buscar receta…" value={q} onChange={e => setQ(e.target.value)} />
             <select style={{ fontSize: 13, padding: "6px 8px", borderRadius: 8, border: "1px solid #ddd" }} value={filtroTipo} onChange={e => setFiltroTipo(e.target.value)}>
-              <option value="">Todas</option><option value="producto">Productos</option><option value="modulo">Módulos</option><option value="combo">Combos</option>
+              <option value="">Todas</option><option value="producto">Productos</option><option value="semielaborado">Semi Elaborados</option><option value="modulo">Módulos</option><option value="combo">Combos</option>
             </select>
           </div>
 
@@ -5670,13 +5687,17 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
             </div>
             {loading ? <div style={{ padding: 20, color: "#aaa", fontSize: 13 }}>Cargando…</div>
               : lista.length === 0 ? <div style={{ padding: 20, color: "#aaa", fontSize: 13 }}>No hay recetas. {puedeEditar && "Podés importar las iniciales."}</div>
-              : lista.map(r => (
-                <div key={r.id} style={{ display: "grid", gridTemplateColumns: "1.8fr 90px 1.4fr 120px 150px", gap: 8, padding: "9px 16px", borderBottom: "1px solid #f5f5f5", fontSize: 13, alignItems: "center" }}>
+              : lista.map((r, i) => (
+                <Fragment key={r.id}>
+                {r.tipo === "semielaborado" && lista[i - 1]?.tipo !== "semielaborado" && (
+                  <div style={{ padding: "8px 16px", background: "#fef3c7", borderBottom: "1px solid #f5e1a4", fontSize: 11, fontWeight: 700, color: "#b45309", textTransform: "uppercase" }}>Semi Elaborados</div>
+                )}
+                <div style={{ display: "grid", gridTemplateColumns: "1.8fr 90px 1.4fr 120px 150px", gap: 8, padding: "9px 16px", borderBottom: "1px solid #f5f5f5", fontSize: 13, alignItems: "center" }}>
                   <div style={{ color: "#333", fontWeight: 500, cursor: "pointer" }} onClick={() => abrirEditar(r)}>
                     {r.nombre}
                     {(r.avisos || []).length > 0 && <span title={r.avisos.map(a => a.detalle).join("\n")} style={{ marginLeft: 6, fontSize: 11, color: "#e6a23c" }}>⚠️</span>}
                   </div>
-                  <div>{(() => { const bt = r.tipo === "modulo" ? { l: "MÓDULO", c: "#1d4ed8", b: "#dbeafe" } : r.tipo === "combo" ? { l: "COMBO", c: "#8e44ad", b: "#f3e8fb" } : { l: "PRODUCTO", c: "#1d8a4e", b: "#eafaf1" }; return <span style={{ fontSize: 9, fontWeight: 600, color: bt.c, background: bt.b, borderRadius: 4, padding: "2px 6px" }}>{bt.l}</span>; })()}</div>
+                  <div>{(() => { const bt = r.tipo === "modulo" ? { l: "MÓDULO", c: "#1d4ed8", b: "#dbeafe" } : r.tipo === "semielaborado" ? { l: "SEMI ELAB.", c: "#b45309", b: "#fef3c7" } : r.tipo === "combo" ? { l: "COMBO", c: "#8e44ad", b: "#f3e8fb" } : { l: "PRODUCTO", c: "#1d8a4e", b: "#eafaf1" }; return <span style={{ fontSize: 9, fontWeight: 600, color: bt.c, background: bt.b, borderRadius: 4, padding: "2px 6px" }}>{bt.l}</span>; })()}</div>
                   <div style={{ color: "#888", fontSize: 12 }}>{(r.productos || []).map(p => p.producto_nombre).join(", ") || "—"}</div>
                   <div style={{ textAlign: "right", color: "#555" }}>${Number(r.costo_estimado || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 })}</div>
                   <div style={{ display: "flex", gap: 6, justifyContent: "flex-end" }}>
@@ -5685,6 +5706,7 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
                     {puedeEditar && <button style={{ fontSize: 11, padding: "4px 8px", borderRadius: 6, border: "1px solid #c0392b", background: "#fdecea", color: "#c0392b", cursor: "pointer" }} onClick={() => darBaja(r)}>Baja</button>}
                   </div>
                 </div>
+                </Fragment>
               ))}
           </div>
 
@@ -5700,10 +5722,25 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
                 ) : (
                 <div style={{ fontSize: 13, color: "#555", lineHeight: 1.8 }}>
                   {importResumen.insumos_creados && <>Insumos creados (sin precio): <b>{importResumen.insumos_creados.length}</b><br /></>}
-                  Módulos creados: <b>{importResumen.modulos_creados}</b><br />
+                  {importResumen.semielaborados_creados != null && <>Semielaborados creados: <b>{importResumen.semielaborados_creados}</b><br /></>}
+                  {importResumen.modulos_creados != null && <>Módulos creados: <b>{importResumen.modulos_creados}</b><br /></>}
                   Recetas creadas: <b>{importResumen.recetas_creadas}</b><br />
                   Salteadas (ya existían): <b>{importResumen.salteadas}</b>{importResumen.salteadas_nombres?.length > 0 && <span style={{ fontSize: 12, color: "#b45309" }}> — {importResumen.salteadas_nombres.join(", ")}</span>}<br />
-                  Productos vinculados: <b>{importResumen.vinculadas}</b>
+                  Productos vinculados: <b>{importResumen.vinculadas}</b>{importResumen.vinculos_ya_estaban > 0 && <span style={{ fontSize: 12, color: "#888" }}> (ya estaban: {importResumen.vinculos_ya_estaban})</span>}
+                  {importResumen.reemplazadas && <><br />Recetas actualizadas: <b>{importResumen.reemplazadas.length}</b>{importResumen.sin_cambios?.length > 0 && <span style={{ fontSize: 12, color: "#888" }}> (sin cambios: {importResumen.sin_cambios.length})</span>}</>}
+                  {importResumen.reemplazadas?.map(x => (
+                    <div key={x.nombre} style={{ fontSize: 12, lineHeight: 1.5, marginTop: 6 }}>
+                      <b>{x.nombre}</b>
+                      <div style={{ color: "#999" }}>Antes: {x.antes.join(" · ")}</div>
+                      <div style={{ color: "#2a7a4b" }}>Ahora: {x.despues.join(" · ")}</div>
+                    </div>
+                  ))}
+                  {importResumen.vinculos_conflicto?.length > 0 && (
+                    <div style={{ marginTop: 8 }}>
+                      <div style={{ fontSize: 12, fontWeight: 700, color: "#b45309" }}>Productos ya vinculados a otra receta (no se tocaron): {importResumen.vinculos_conflicto.length}</div>
+                      {importResumen.vinculos_conflicto.map((c, i) => <div key={i} style={{ fontSize: 12, color: "#b45309" }}>· "{c.producto}" está en "{c.vinculado_a}"{c.receta_activa ? "" : " (dada de baja)"}; iba a "{c.receta}"</div>)}
+                    </div>
+                  )}
                   {importResumen.insumos_creados?.length > 0 && <div style={{ fontSize: 12, color: "#888", lineHeight: 1.5, marginTop: 6 }}>{importResumen.insumos_creados.join(" · ")}</div>}
                 </div>
                 )}
@@ -5806,9 +5843,9 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
       const [vinculando, setVinculando] = useState(null);       // id de la receta que se está vinculando
       const [crear, setCrear] = useState(null);          // { producto, nombre } | null
 
-      // Productos y combos (los módulos no se venden, no se vinculan a productos de la tienda).
+      // Productos, semielaborados y combos (los módulos no se venden, no se vinculan a productos de la tienda).
       async function cargarRecetas() {
-        try { const r = await axios.get(`${API}/api/recetas`); setRecetas(r.data.filter(x => x.tipo === "producto" || x.tipo === "combo")); }
+        try { const r = await axios.get(`${API}/api/recetas`); setRecetas(r.data.filter(x => x.tipo === "producto" || x.tipo === "semielaborado" || x.tipo === "combo")); }
         catch (e) { setVincularError(e.response?.data?.error || "No se pudieron cargar las recetas"); }
       }
       function abrirVincular(producto) { setVincular({ producto }); setBusqReceta(""); setVincularError(""); cargarRecetas(); }
@@ -5887,7 +5924,7 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
                     <div key={r.id} style={{ display: "flex", justifyContent: "space-between", alignItems: "center", gap: 8, padding: "8px 0", borderBottom: "1px solid #f5f5f5", fontSize: 13 }}>
                       <span style={{ color: "#333" }}>
                         {r.nombre}
-                        <span style={{ marginLeft: 6, fontSize: 9, fontWeight: 600, borderRadius: 4, padding: "2px 6px", ...(r.tipo === "combo" ? { color: "#8e44ad", background: "#f3e8fb" } : { color: "#1d8a4e", background: "#eafaf1" }) }}>{r.tipo === "combo" ? "COMBO" : "PRODUCTO"}</span>
+                        <span style={{ marginLeft: 6, fontSize: 9, fontWeight: 600, borderRadius: 4, padding: "2px 6px", ...(r.tipo === "combo" ? { color: "#8e44ad", background: "#f3e8fb" } : r.tipo === "semielaborado" ? { color: "#b45309", background: "#fef3c7" } : { color: "#1d8a4e", background: "#eafaf1" }) }}>{r.tipo === "combo" ? "COMBO" : r.tipo === "semielaborado" ? "SEMI ELAB." : "PRODUCTO"}</span>
                       </span>
                       <button style={{ fontSize: 11, padding: "4px 10px", borderRadius: 6, border: "1px solid #1d4ed8", background: "#dbeafe", color: "#1d4ed8", cursor: vinculando ? "default" : "pointer", flex: "none" }} disabled={!!vinculando} onClick={() => vincularA(r.id)}>{vinculando === r.id ? "Vinculando…" : "Vincular"}</button>
                     </div>

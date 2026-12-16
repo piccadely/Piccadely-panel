@@ -312,7 +312,8 @@ Un ingreso no se borra: si te equivocaste, corregilo con un recuento.
 
 ### 7.5 Recetas
 ☰ → "📦 Stock" → "📖 Recetas". Crear y editar: solo admin y superadmin. Encargado y solo lectura las ven con "Ver".
-Tipos: "Producto" (algo que se vende, se vincula a productos de venta), "Módulo" (sub-receta que no se vende, ej. una base, un pan, un packaging; se usa dentro de otras) y "Combo".
+Tipos: "Producto" (algo que se vende, se vincula a productos de venta), "Semi elaborado" (algo que se arma y envasa una vez y se usa dentro de otras recetas, y además puede venderse suelto, ej. los Marketdely de PiccaMarket: se vincula a productos de venta igual que un producto), "Módulo" (sub-receta que no se vende, ej. una base, un pan, un packaging; se usa dentro de otras) y "Combo".
+- En la lista, los semi elaborados tienen la etiqueta "SEMI ELAB." y van juntos bajo el título "Semi Elaborados"; el filtro de tipo tiene la opción "Semi Elaborados". No confundir con la categoría de insumos "Semi Elaborados" de 🧾 Insumos, que son insumos (no recetas).
 
 Crear una receta de producto:
 1. "+ Nueva receta" → "Nombre" → "Tipo": "Producto".
@@ -327,7 +328,7 @@ Cargar la receta de un COMBINADO DE TABLAS (un producto que se arma con otras re
 1. Las recetas de cada tabla tienen que existir antes (si falta alguna, creala primero).
 2. ☰ → "📦 Stock" → "📖 Recetas" → "+ Nueva receta".
 3. "Nombre": el del combinado. "Tipo": dejá "Producto" (hoy elegir "Combo" da el error "Tipo inválido (producto o modulo)." al guardar).
-4. En "Composición" tocá "+ Componente" → en "Elegir componente…" elegí la primera tabla (están agrupadas en "Módulos", "Productos", "Combos") → en "cant." poné cuántas lleva.
+4. En "Composición" tocá "+ Componente" → en "Elegir componente…" elegí la primera tabla (están agrupadas en "Módulos", "Semi Elaborados", "Productos", "Combos") → en "cant." poné cuántas lleva.
 5. Repetí "+ Componente" por cada tabla distinta.
 6. Si lleva cosas sueltas (caja, bolsa, salsa), sumalas con "+ Insumo" (packaging con 0% de desperdicio).
 7. Vinculá el producto de venta: "Nombre exacto del producto de venta…" → "+ Vincular" (repetí si se vende con más de un nombre).
@@ -341,14 +342,16 @@ Otros botones:
 - "Duplicar": copia la receta con otro nombre (no copia los productos vinculados).
 - "Baja": la saca de la lista y sus productos pasan a "sin receta". No hay reactivación desde la pantalla.
 - "+ Módulo": crea un módulo (sin productos vinculados).
+- "+ Semi elaborado": crea un semi elaborado (líneas de insumos; se le pueden vincular productos de venta).
 - "Importar recetas iniciales", "Importar combos", "Importar vínculos": herramientas de carga inicial; no hace falta usarlas en el día a día.
 - "Importar recetas Navidad 2026" (admin y superadmin): carga una sola vez las 6 cajas navideñas (Box PiccaNoel, Box PiccaReno, Box PiccaEstrella, Maletín La de Santa, Maletín Jingle Bells y Maletín Mi Pobre Angelito). Crea los insumos nuevos que usan (sin precio: cargalo en Insumos) y cada receta queda vinculada a su propio nombre; el vínculo con el nombre del producto en la tienda se hace desde "Sin receta". Si algún insumo no coincide con el maestro (código tomado por otro insumo, otra unidad o dado de baja) no se importa nada y la ventana lista cuáles. Las recetas que ya existen con ese nombre no se tocan y aparecen en "Salteadas (ya existían)".
+- "Importar cajas 2026" (admin y superadmin): carga los 20 semi elaborados Marketdely (Jamón crudo Marketdely, Degustación de salames Marketdely, Pote de Maní Piccadely, etc.), las 8 cajas (PiccaPacket Luke, PiccaPacket Leia, PiccaPacket Delicius, PiccaPacket Cheese, PiccaPacket Divine, Caja Explosiva, Caja Fuerte y Caja Gourmet) y los insumos nuevos que usan (sin precio: cargalo en Insumos). Además cambia las líneas de las 6 cajas de Navidad para que usen los semi elaborados (degustación de salames, y en los maletines jamón crudo, Gouda y Fontina Marketdely); conservan su vínculo con la tienda. Vincula cada caja y cada semi elaborado a su producto de la tienda; si ese producto ya está vinculado a otra receta no lo toca y lo lista en "Productos ya vinculados a otra receta". Antes hay que haber corrido "Importar recetas Navidad 2026": si faltan esas recetas, o algún insumo o componente no coincide, no se importa nada y la ventana dice qué falta. Lo que ya existe con el mismo nombre no se toca; correrlo de nuevo no duplica nada. La ventana final muestra cuántos semi elaborados y recetas creó, cuántos productos vinculó y, por cada caja de Navidad cambiada, sus líneas "Antes" y "Ahora".
 - "⚠️" al lado del nombre: la receta tiene avisos (falta peso, sin precio, etc.); pasá el mouse para verlos.
 
 ### 7.6 Productos necesarios y Productos utilizados (admin, superadmin, encargado, solo lectura)
 - "🧮 Productos necesarios": cuánto insumo hace falta para los pedidos POR PRODUCIR ("Por empaquetar" y "Listo") entre "Desde" y "Hasta" (por defecto, mañana), por local. Columnas "Insumo", "Necesario", "Stock", "Faltante". "📊 Excel".
 - "📦 Productos utilizados": cuánto se consumió según lo ENTREGADO en el período, "Prom. diario", "Stock actual", "Alcanza para" y "Proyección" de N días.
-- "Sin receta": las dos pantallas muestran "⚠️ N producto(s) sin receta (no se explotan a insumos)" con los productos DEL CATÁLOGO de Tienda Nube que todavía no tienen receta. Por producto: "Vincular a receta existente" (buscás la receta → "Vincular") o "Crear receta" (la crea vacía y vinculada; después cargale las líneas en Recetas). Esos botones son solo para admin.
+- "Sin receta": las dos pantallas muestran "⚠️ N producto(s) sin receta (no se explotan a insumos)" con los productos DEL CATÁLOGO de Tienda Nube que todavía no tienen receta. Por producto: "Vincular a receta existente" (buscás la receta, que puede ser un producto, un semi elaborado o un combo → "Vincular") o "Crear receta" (la crea vacía y vinculada; después cargale las líneas en Recetas). Esos botones son solo para admin.
 - "Variables (N)": arriba, en un solo renglón cerrado, van los ítems cargados a mano en un pedido que no son del catálogo (descuentos, ajustes, conceptos sueltos). Tocalo para ver cada uno con su cantidad y los pedidos donde aparece; si alguno resulta ser un producto real mal cargado, usá "Vincular a receta existente". No cuentan en "producto(s) sin receta". Un ítem es del catálogo si su nombre coincide exacto con un producto de Tienda Nube (o su variante), con una línea de un pedido de Tienda Nube o con un producto agregado desde el catálogo en un pedido manual.
 - Si sale "⚠️ No se pudo leer el catálogo de Tienda Nube…", la lista no separa los variables: aparecen todos juntos, como antes. En el Excel de "📦 Productos utilizados", la hoja "Sin receta" tiene la columna "Tipo" (Catálogo / Variable; "Sin clasificar" si no se pudo leer el catálogo).
 
@@ -549,7 +552,7 @@ Caja
 - Concepto con "🔒": es un movimiento automático y no se edita.
 
 Stock y recetas
-- "Tipo inválido (producto o modulo)." al guardar una receta: elegiste "Combo"; usá "Producto" con "+ Componente".
+- "Tipo inválido (producto, modulo o semielaborado)." al guardar una receta: elegiste "Combo"; usá "Producto" con "+ Componente".
 - "Tipo inválido." al guardar un combo importado: cambiale el "Tipo" a "Producto" y guardá.
 - "⚠️ Falta peso por unidad de …": cargá el "Peso por feta/porción (g)" en Insumos, el "peso g" en la línea, o usá modo "gramos".
 - "Sin precio: …" / costo $0: cargá el precio sin IVA del insumo en Insumos.

@@ -1,0 +1,1986 @@
+{
+ "_nota": "Cajas 2026 + semielaborados Marketdely + actualización de las 6 cajas de Navidad. Se importa con 📖 Recetas → \"Importar cajas 2026\". Estricto: si un insumo no coincide con el maestro, falta un componente o falta alguna receta de Navidad, no se importa nada. Insumos \"existente\": true tienen que estar en el maestro con ese código, nombre y unidad; los demás se crean sin precio. Semielaborados (tipo semielaborado) y cajas (tipo producto) que ya existen por nombre no se tocan. \"reemplazar\": reescribe las líneas de esas recetas (conserva id y vínculos). Líneas: {codigo, modo, cantidad} = insumo (gramos o unidades); {receta, cantidad} = componente (unidades). Desperdicio 0%. Vínculos explícitos: si el producto ya está vinculado a otra receta no se pisa, se informa.",
+ "insumos": [
+  {
+   "codigo": 101,
+   "nombre": "Bondiola",
+   "categoria": "Embutidos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 102,
+   "nombre": "Jamon Cocido Natural",
+   "categoria": "Embutidos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 103,
+   "nombre": "Jamon Crudo",
+   "categoria": "Embutidos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 104,
+   "nombre": "Lomo",
+   "categoria": "Embutidos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 105,
+   "nombre": "Jamon Serrano",
+   "categoria": "Embutidos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 107,
+   "nombre": "Pastroncito Casero",
+   "categoria": "Embutidos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 108,
+   "nombre": "Salame Milán",
+   "categoria": "Embutidos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 109,
+   "nombre": "Salamin Criollo",
+   "categoria": "Embutidos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 110,
+   "nombre": "Longaniza Tandilera",
+   "categoria": "Embutidos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 115,
+   "nombre": "Longaniza Ibérica",
+   "categoria": "Embutidos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 201,
+   "nombre": "Chubut Ahumado",
+   "categoria": "Quesos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 203,
+   "nombre": "Muzzarela",
+   "categoria": "Quesos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 204,
+   "nombre": "Fontina",
+   "categoria": "Quesos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 205,
+   "nombre": "Sardo",
+   "categoria": "Quesos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 206,
+   "nombre": "Brie",
+   "categoria": "Quesos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 207,
+   "nombre": "Roquefort",
+   "categoria": "Quesos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 210,
+   "nombre": "Gruyere",
+   "categoria": "Quesos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 211,
+   "nombre": "Pepato",
+   "categoria": "Quesos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 212,
+   "nombre": "Gouda",
+   "categoria": "Quesos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 302,
+   "nombre": "Damascos Turcos",
+   "categoria": "Complementos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 304,
+   "nombre": "Almendras",
+   "categoria": "Complementos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 309,
+   "nombre": "mani",
+   "categoria": "Complementos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 340,
+   "nombre": "Nueces Con Cascara",
+   "categoria": "Complementos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 338,
+   "nombre": "Bocadito de Membrillo",
+   "categoria": "Complementos",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 400,
+   "nombre": "Papel parafinado",
+   "categoria": "Packaging",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 421,
+   "nombre": "Servilleta 18x18",
+   "categoria": "Packaging",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 423,
+   "nombre": "Caja Desayuno Mediano",
+   "categoria": "Packaging",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 425,
+   "nombre": "Caja Piccapacket",
+   "categoria": "Packaging",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 434,
+   "nombre": "Caja Piccadely (Maletín)",
+   "categoria": "Packaging",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 438,
+   "nombre": "Bolsa de Vacio BP 15x25",
+   "categoria": "Packaging",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 443,
+   "nombre": "Pote 250gr Eventos",
+   "categoria": "Packaging",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 455,
+   "nombre": "Sticker envasado al vacio",
+   "categoria": "Packaging",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 456,
+   "nombre": "sticker pote mani",
+   "categoria": "Packaging",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 460,
+   "nombre": "Stickers Pote Roquefort & Nuez",
+   "categoria": "Packaging",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 703,
+   "nombre": "Corona Porrón 355ml",
+   "categoria": "Bebidas y crosselling",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 709,
+   "nombre": "Champagne La Linda",
+   "categoria": "Bebidas y crosselling",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 710,
+   "nombre": "Vino La Linda",
+   "categoria": "Bebidas y crosselling",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 711,
+   "nombre": "Vino Luigi Bosca",
+   "categoria": "Bebidas y crosselling",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 718,
+   "nombre": "Batatas Alwa",
+   "categoria": "Bebidas y crosselling",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 719,
+   "nombre": "Aceite de Oliva Zuccardi",
+   "categoria": "Bebidas y crosselling",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 720,
+   "nombre": "Ajies Los Montes",
+   "categoria": "Bebidas y crosselling",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 363,
+   "nombre": "Garrapiñada",
+   "categoria": "Complementos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 365,
+   "nombre": "Pasas de uva con chocolate",
+   "categoria": "Complementos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 366,
+   "nombre": "Almendras con chocolate",
+   "categoria": "Complementos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 367,
+   "nombre": "Avellanas con chocolate",
+   "categoria": "Complementos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 368,
+   "nombre": "Bombones de fruta surtidos",
+   "categoria": "Complementos",
+   "unidad": "g",
+   "existente": true
+  },
+  {
+   "codigo": 369,
+   "nombre": "Mantecol",
+   "categoria": "Complementos",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 370,
+   "nombre": "Turrón de Alicante El Antiguo 150 g",
+   "categoria": "Complementos",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 519,
+   "nombre": "Budín Steinhauser",
+   "categoria": "Panificados",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 520,
+   "nombre": "Pan dulce genovés",
+   "categoria": "Panificados",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 721,
+   "nombre": "Sidra 1888",
+   "categoria": "Bebidas y crosselling",
+   "unidad": "unidad",
+   "existente": true
+  },
+  {
+   "codigo": 371,
+   "nombre": "Galletas de sémola",
+   "categoria": "Complementos",
+   "unidad": "g"
+  },
+  {
+   "codigo": 372,
+   "nombre": "Higos Turcos Lérida",
+   "categoria": "Complementos",
+   "unidad": "g"
+  },
+  {
+   "codigo": 373,
+   "nombre": "Dátiles Medjoul",
+   "categoria": "Complementos",
+   "unidad": "g"
+  },
+  {
+   "codigo": 722,
+   "nombre": "Pepino Los Montes",
+   "categoria": "Bebidas y crosselling",
+   "unidad": "unidad"
+  },
+  {
+   "codigo": 723,
+   "nombre": "Olivas verdes Los Montes",
+   "categoria": "Bebidas y crosselling",
+   "unidad": "unidad"
+  },
+  {
+   "codigo": 724,
+   "nombre": "Olivas negras Los Montes",
+   "categoria": "Bebidas y crosselling",
+   "unidad": "unidad"
+  }
+ ],
+ "semielaborados": [
+  {
+   "nombre": "Jamón crudo Marketdely",
+   "lineas": [
+    {
+     "codigo": 103,
+     "modo": "gramos",
+     "cantidad": 200,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Jamón Crudo Italiano"
+  },
+  {
+   "nombre": "Jamón crudo Serrano Marketdely",
+   "lineas": [
+    {
+     "codigo": 105,
+     "modo": "gramos",
+     "cantidad": 200,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Jamón Crudo Serrano"
+  },
+  {
+   "nombre": "Bondiola Marketdely",
+   "lineas": [
+    {
+     "codigo": 101,
+     "modo": "gramos",
+     "cantidad": 150,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Bondiola"
+  },
+  {
+   "nombre": "Lomo Marketdely",
+   "lineas": [
+    {
+     "codigo": 104,
+     "modo": "gramos",
+     "cantidad": 200,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Lomo Praga"
+  },
+  {
+   "nombre": "Pepato Marketdely",
+   "lineas": [
+    {
+     "codigo": 211,
+     "modo": "gramos",
+     "cantidad": 250,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Pepato con Pimienta"
+  },
+  {
+   "nombre": "Gouda Marketdely",
+   "lineas": [
+    {
+     "codigo": 212,
+     "modo": "gramos",
+     "cantidad": 250,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": null
+  },
+  {
+   "nombre": "Fontina Marketdely",
+   "lineas": [
+    {
+     "codigo": 204,
+     "modo": "gramos",
+     "cantidad": 250,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Fontina"
+  },
+  {
+   "nombre": "Gruyerito Marketdely",
+   "lineas": [
+    {
+     "codigo": 210,
+     "modo": "gramos",
+     "cantidad": 250,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Gruyerito Santafecino"
+  },
+  {
+   "nombre": "Roque Marketdely",
+   "lineas": [
+    {
+     "codigo": 207,
+     "modo": "gramos",
+     "cantidad": 200,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 443,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 460,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Pote de Queso Azul 200grs."
+  },
+  {
+   "nombre": "Longaniza Marketdely",
+   "lineas": [
+    {
+     "codigo": 110,
+     "modo": "gramos",
+     "cantidad": 150,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Longaniza"
+  },
+  {
+   "nombre": "Pastron Marketdely",
+   "lineas": [
+    {
+     "codigo": 107,
+     "modo": "gramos",
+     "cantidad": 200,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": null
+  },
+  {
+   "nombre": "Bondiola taco Marketdely",
+   "lineas": [
+    {
+     "codigo": 101,
+     "modo": "gramos",
+     "cantidad": 250,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": null
+  },
+  {
+   "nombre": "Degustación de salames Marketdely",
+   "lineas": [
+    {
+     "codigo": 115,
+     "modo": "gramos",
+     "cantidad": 50,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 110,
+     "modo": "gramos",
+     "cantidad": 50,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 109,
+     "modo": "gramos",
+     "cantidad": 50,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Degustación de Salames"
+  },
+  {
+   "nombre": "Brie Marketdely",
+   "lineas": [
+    {
+     "codigo": 206,
+     "modo": "gramos",
+     "cantidad": 200,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Brie Frances"
+  },
+  {
+   "nombre": "Chubut Marketdely",
+   "lineas": [
+    {
+     "codigo": 201,
+     "modo": "gramos",
+     "cantidad": 250,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Chubut Ahumado"
+  },
+  {
+   "nombre": "Milan Marketdely",
+   "lineas": [
+    {
+     "codigo": 108,
+     "modo": "gramos",
+     "cantidad": 150,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Salame Milán"
+  },
+  {
+   "nombre": "Jamon cocido Marketdely",
+   "lineas": [
+    {
+     "codigo": 102,
+     "modo": "gramos",
+     "cantidad": 200,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Jamón Cocido Natural"
+  },
+  {
+   "nombre": "Sardo Marketdely",
+   "lineas": [
+    {
+     "codigo": 205,
+     "modo": "gramos",
+     "cantidad": 250,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Sardo"
+  },
+  {
+   "nombre": "Tybo Marketdely",
+   "lineas": [
+    {
+     "codigo": 203,
+     "modo": "gramos",
+     "cantidad": 200,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 438,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 455,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Queso Barra Tybo"
+  },
+  {
+   "nombre": "Pote de Maní Piccadely",
+   "lineas": [
+    {
+     "codigo": 309,
+     "modo": "gramos",
+     "cantidad": 200,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 443,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 456,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Pote de Maní Piccadely"
+  }
+ ],
+ "recetas": [
+  {
+   "nombre": "PiccaPacket Luke",
+   "lineas": [
+    {
+     "codigo": 425,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "receta": "Jamón crudo Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Gouda Marketdely",
+     "cantidad": 1
+    },
+    {
+     "codigo": 340,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 338,
+     "modo": "unidades",
+     "cantidad": 2,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 718,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 400,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 421,
+     "modo": "unidades",
+     "cantidad": 4,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Piccapacket Luke"
+  },
+  {
+   "nombre": "PiccaPacket Leia",
+   "lineas": [
+    {
+     "codigo": 425,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "receta": "Jamón crudo Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Degustación de salames Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Gouda Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Pepato Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Bondiola Marketdely",
+     "cantidad": 1
+    },
+    {
+     "codigo": 340,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 338,
+     "modo": "unidades",
+     "cantidad": 2,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 400,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 421,
+     "modo": "unidades",
+     "cantidad": 4,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Piccapacket Leia"
+  },
+  {
+   "nombre": "PiccaPacket Delicius",
+   "lineas": [
+    {
+     "codigo": 425,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "receta": "Jamón crudo Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Lomo Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Longaniza Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Roque Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Fontina Marketdely",
+     "cantidad": 1
+    },
+    {
+     "codigo": 710,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 340,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 338,
+     "modo": "unidades",
+     "cantidad": 2,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 371,
+     "modo": "gramos",
+     "cantidad": 150,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 400,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 421,
+     "modo": "unidades",
+     "cantidad": 4,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Piccabox Delicious"
+  },
+  {
+   "nombre": "PiccaPacket Cheese",
+   "lineas": [
+    {
+     "codigo": 425,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "receta": "Chubut Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Brie Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Pepato Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Roque Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Fontina Marketdely",
+     "cantidad": 1
+    },
+    {
+     "codigo": 340,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 304,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 338,
+     "modo": "unidades",
+     "cantidad": 2,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 718,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 302,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 400,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 421,
+     "modo": "unidades",
+     "cantidad": 4,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Caja Piccabox The Cheese Premium"
+  },
+  {
+   "nombre": "PiccaPacket Divine",
+   "lineas": [
+    {
+     "codigo": 425,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "receta": "Jamón crudo Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Bondiola Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Longaniza Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Pepato Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Gouda Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Degustación de salames Marketdely",
+     "cantidad": 1
+    },
+    {
+     "codigo": 711,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 340,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 718,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 400,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 421,
+     "modo": "unidades",
+     "cantidad": 4,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Piccabox Divine"
+  },
+  {
+   "nombre": "Caja Explosiva",
+   "lineas": [
+    {
+     "codigo": 434,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 711,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 709,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 703,
+     "modo": "unidades",
+     "cantidad": 2,
+     "desperdicio_pct": 0
+    },
+    {
+     "receta": "Bondiola taco Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Jamón crudo Serrano Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Jamón crudo Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Pepato Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Gruyerito Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Gouda Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Degustación de salames Marketdely",
+     "cantidad": 1
+    },
+    {
+     "codigo": 372,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 719,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 720,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 722,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 371,
+     "modo": "gramos",
+     "cantidad": 150,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 718,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 304,
+     "modo": "gramos",
+     "cantidad": 75,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 340,
+     "modo": "gramos",
+     "cantidad": 75,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 723,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 724,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "receta": "Pote de Maní Piccadely",
+     "cantidad": 1
+    },
+    {
+     "codigo": 373,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 370,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 400,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 421,
+     "modo": "unidades",
+     "cantidad": 8,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Caja Explosiva - PiccaMaletín XL"
+  },
+  {
+   "nombre": "Caja Fuerte",
+   "lineas": [
+    {
+     "codigo": 434,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 709,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 711,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 719,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 340,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 304,
+     "modo": "gramos",
+     "cantidad": 150,
+     "desperdicio_pct": 0
+    },
+    {
+     "receta": "Longaniza Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Gruyerito Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Pepato Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Bondiola Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Jamón crudo Serrano Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Jamón crudo Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Chubut Marketdely",
+     "cantidad": 1
+    },
+    {
+     "codigo": 718,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 400,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 421,
+     "modo": "unidades",
+     "cantidad": 8,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Caja Fuerte"
+  },
+  {
+   "nombre": "Caja Gourmet",
+   "lineas": [
+    {
+     "codigo": 434,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 703,
+     "modo": "unidades",
+     "cantidad": 6,
+     "desperdicio_pct": 0
+    },
+    {
+     "receta": "Jamón crudo Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Bondiola Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Degustación de salames Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Chubut Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Fontina Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Roque Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Pote de Maní Piccadely",
+     "cantidad": 1
+    },
+    {
+     "codigo": 718,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 338,
+     "modo": "unidades",
+     "cantidad": 2,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 400,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 421,
+     "modo": "unidades",
+     "cantidad": 8,
+     "desperdicio_pct": 0
+    }
+   ],
+   "vinculo": "Caja Gourmet"
+  }
+ ],
+ "reemplazar": [
+  {
+   "nombre": "Box PiccaNoel",
+   "lineas": [
+    {
+     "receta": "Degustación de salames Marketdely",
+     "cantidad": 1
+    },
+    {
+     "codigo": 721,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 519,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 340,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 363,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 365,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 366,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 423,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 400,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 421,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ]
+  },
+  {
+   "nombre": "Box PiccaReno",
+   "lineas": [
+    {
+     "receta": "Degustación de salames Marketdely",
+     "cantidad": 1
+    },
+    {
+     "codigo": 709,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 519,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 340,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 363,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 365,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 367,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 369,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 423,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 400,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 421,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ]
+  },
+  {
+   "nombre": "Box PiccaEstrella",
+   "lineas": [
+    {
+     "receta": "Degustación de salames Marketdely",
+     "cantidad": 1
+    },
+    {
+     "codigo": 709,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 520,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 340,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 363,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 365,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 367,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 369,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 368,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 423,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 400,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 421,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ]
+  },
+  {
+   "nombre": "Maletín La de Santa",
+   "lineas": [
+    {
+     "receta": "Degustación de salames Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Gouda Marketdely",
+     "cantidad": 1
+    },
+    {
+     "codigo": 721,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 520,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 340,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 363,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 365,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 366,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 369,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 434,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 400,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 421,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ]
+  },
+  {
+   "nombre": "Maletín Jingle Bells",
+   "lineas": [
+    {
+     "receta": "Jamón crudo Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Fontina Marketdely",
+     "cantidad": 1
+    },
+    {
+     "codigo": 721,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 710,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 520,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 519,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 340,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 363,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 365,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 367,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 370,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 434,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 400,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 421,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ]
+  },
+  {
+   "nombre": "Maletín Mi Pobre Angelito",
+   "lineas": [
+    {
+     "receta": "Jamón crudo Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Fontina Marketdely",
+     "cantidad": 1
+    },
+    {
+     "receta": "Degustación de salames Marketdely",
+     "cantidad": 1
+    },
+    {
+     "codigo": 721,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 710,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 709,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 520,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 519,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 340,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 363,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 367,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 366,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 369,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 370,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 368,
+     "modo": "gramos",
+     "cantidad": 100,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 434,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 400,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    },
+    {
+     "codigo": 421,
+     "modo": "unidades",
+     "cantidad": 1,
+     "desperdicio_pct": 0
+    }
+   ]
+  }
+ ]
+}
