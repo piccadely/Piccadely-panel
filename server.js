@@ -22,6 +22,7 @@ import { normalizarProducto, calcularEnvioTN, esExcluidoProduccion, esBasuraVent
 import { sanitizarRenglones, resumenRenglones, conciliar, reconstruirRenglones, renglonesDeTN, lineasCrudasTN, detalleTusFacturas, totalFacturado, renglonUnico } from "./facturacion-renglones.js"; // renglones del pedido para facturar, compartidos con el front
 import { getProductosTN } from "./Routes/tnCatalogo.js";
 import { validarSeedEstricto, importarSeedCajas } from "./recetas-seed.js";
+import { semielaboradosDeDemanda } from "./recetas-semielaborados.js";
 import { MAX_TEXTO as MAX_TEXTO_PEDIDO, NO_DISPONIBLE as ASISTENTE_NO_DISPONIBLE, catalogoParaTexto, extraerConModelo, armarResultado, crearLimitador, hoyArgentina } from "./Routes/pedidoDesdeTexto.js"; // "Cargar pedido desde texto" (alta manual)
 const requireCJS = createRequire(import.meta.url); // server.js es ESM; require solo para el JSON de polígonos
 const { Pool } = pg;
@@ -4724,7 +4725,8 @@ async function explotarDemandaInsumos(demanda, exec = pool) {   // exec: pool, o
     for (const [iid, base] of Object.entries(exp.insumos)) porInsumo[iid] = (porInsumo[iid] || 0) + base * qty;
     for (const a of exp.avisos) { avisosSet[a.detalle] = a; avisosPorProducto.push({ ...a, producto: nombre, cantidad: qty }); }
   }
-  return { porInsumo, sinReceta, avisos: Object.values(avisosSet), avisosPorProducto, insIdx };
+  // idx y recetaPorClave van también afuera para el bloque informativo de semielaborados (mismos vínculos).
+  return { porInsumo, sinReceta, avisos: Object.values(avisosSet), avisosPorProducto, insIdx, idx, recetaPorClave };
 }
 
 // ─── "Sin receta": producto del CATÁLOGO o VARIABLE (presentación de Productos necesarios / utilizados) ───
@@ -5298,7 +5300,9 @@ app.get("/api/insumos/necesidades", stockVer, async (req, res) => {
       addProductos(ovMap[r.id] || r.productos, r.numero || r.id);
     }
 
-    const { porInsumo: necesarioBase, sinReceta: sinRecetaBase, avisos, insIdx } = await explotarDemandaInsumos(demanda);
+    const { porInsumo: necesarioBase, sinReceta: sinRecetaBase, avisos, insIdx, idx, recetaPorClave } = await explotarDemandaInsumos(demanda);
+    // Informativo: unidades de cada semielaborado (en cajas/productos a cualquier nivel + venta suelta). No suma a items.
+    const semielaborados = semielaboradosDeDemanda(demanda, recetaPorClave, idx, claveProducto);
     const { sinReceta, catalogoDisponible } = await clasificarSinReceta(sinRecetaBase, { nombresCatalogo, pedidosPorNombre });
     const stockByInsumo = await stockPorInsumo(localFiltro);
 
@@ -5309,7 +5313,7 @@ app.get("/api/insumos/necesidades", stockVer, async (req, res) => {
     }).sort((a, b) => (a.categoria || "").localeCompare(b.categoria || "") || a.nombre.localeCompare(b.nombre));
 
     sinReceta.sort((a, b) => b.cantidad - a.cantidad);
-    res.json({ items, sin_receta: sinReceta, avisos, catalogo_disponible: catalogoDisponible });
+    res.json({ items, semielaborados, sin_receta: sinReceta, avisos, catalogo_disponible: catalogoDisponible });
   } catch (err) { console.error("Error /api/insumos/necesidades:", err.message); res.status(500).json({ error: err.message }); }
 });
 

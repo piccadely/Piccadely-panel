@@ -5962,9 +5962,13 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
       const [desde, setDesde] = useState(manana);
       const [hasta, setHasta] = useState(manana);
       const [local, setLocal] = useState("Ambos");
-      const [data, setData] = useState({ items: [], sin_receta: [], avisos: [] });
+      const [data, setData] = useState({ items: [], semielaborados: [], sin_receta: [], avisos: [] });
       const [loading, setLoading] = useState(true);
       const [mensaje, setMensaje] = useState(null);
+      const [semiAbierto, setSemiAbierto] = useState(null);   // receta_id del semielaborado con el desglose abierto
+      const semis = data.semielaborados || [];
+      const totalSemis = semis.reduce((a, x) => a + Number(x.cantidad || 0), 0);
+      const fmtUnid = (n) => Number(n || 0).toLocaleString("es-AR", { maximumFractionDigits: 2 });
 
       function mostrarMensaje(texto, tipo = "ok") { setMensaje({ texto, tipo }); setTimeout(() => setMensaje(null), 4000); }
       async function cargar() {
@@ -5995,7 +5999,18 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
           for (const i of items) datos.push({ "Categoría": cat, "Insumo": i.nombre, "Necesario": stockAMostrar(i.necesario, i.unidad), "Stock": stockAMostrar(i.stock, i.unidad), "Faltante": stockAMostrar(i.faltante, i.unidad), "Unidad": stockUnidadLabel(i.unidad) });
           datos.push({ "Categoría": cat, "Insumo": `TOTAL ${cat}`, "Necesario": fmtMulti(sumaCat(items, "necesario")), "Stock": fmtMulti(sumaCat(items, "stock")), "Faltante": fmtMulti(sumaCat(items, "faltante")), "Unidad": "" });
         }
-        exportarExcel(`necesidades_${desde}_${hasta}.xlsx`, [{ name: "Necesidades", data: datos }]);
+        const hojas = [{ name: "Necesidades", data: datos }];
+        if (semis.length > 0) {
+          // Hoja aparte e informativa: los insumos de estos semielaborados ya están en "Necesidades".
+          const filas = [];
+          for (const x of semis) {
+            filas.push({ "Semi elaborado": x.nombre, "Origen": "TOTAL", "Unidades": Number(x.cantidad) });
+            for (const d of x.desglose || []) filas.push({ "Semi elaborado": x.nombre, "Origen": d.origen, "Unidades": Number(d.cantidad) });
+          }
+          filas.push({ "Semi elaborado": "TOTAL", "Origen": "", "Unidades": totalSemis });
+          hojas.push({ name: "Semi elaborados a preparar", data: filas });
+        }
+        exportarExcel(`necesidades_${desde}_${hasta}.xlsx`, hojas);
       }
 
       return (
@@ -6003,7 +6018,7 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
           <div style={{ display: "flex", justifyContent: "space-between", alignItems: "center", marginBottom: 16, flexWrap: "wrap", gap: 8 }}>
             <div style={{ fontSize: 18, fontWeight: 700, color: "#333" }}>🧮 Productos necesarios</div>
             <div style={{ display: "flex", gap: 8 }}>
-              {data.items.length > 0 && <button style={{ fontSize: 12, fontWeight: 600, padding: "8px 14px", borderRadius: 8, border: "1px solid #1d8a4e", background: "#eafaf1", color: "#1d8a4e", cursor: "pointer" }} onClick={exportar}>📊 Excel</button>}
+              {(data.items.length > 0 || semis.length > 0) && <button style={{ fontSize: 12, fontWeight: 600, padding: "8px 14px", borderRadius: 8, border: "1px solid #1d8a4e", background: "#eafaf1", color: "#1d8a4e", cursor: "pointer" }} onClick={exportar}>📊 Excel</button>}
               <button style={{ fontSize: 13, padding: "8px 16px", borderRadius: 8, border: "1px solid #ddd", background: "#fff", cursor: "pointer" }} onClick={onVolver}>← Volver</button>
             </div>
           </div>
@@ -6026,6 +6041,37 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
           {data.avisos.length > 0 && (
             <div style={{ background: "#fffbe6", border: "1px solid #ffe58f", borderRadius: 10, padding: "10px 16px", marginBottom: 16, fontSize: 12, color: "#8a6d3b" }}>
               {data.avisos.map((a, i) => <div key={i}>⚠️ {a.detalle}</div>)}
+            </div>
+          )}
+
+          {/* Semi elaborados a preparar: recetas tipo semielaborado (no la categoría de insumos). Informativo, sin stock. */}
+          {!loading && semis.length > 0 && (
+            <div data-testid="semis-preparar" style={{ background: "#fff", border: "1px solid #f5e1a4", borderRadius: 10, overflow: "hidden", marginBottom: 16 }}>
+              <div style={{ padding: "10px 16px", background: "#fef3c7", borderBottom: "1px solid #f5e1a4" }}>
+                <div style={{ fontSize: 13, fontWeight: 700, color: "#b45309" }}>🍳 Semi elaborados a preparar</div>
+                <div style={{ fontSize: 11, color: "#8a6d3b", marginTop: 2 }}>Unidades a armar en el rango: las que van en cajas y productos más las de venta suelta. Sus insumos ya están contados en la tabla de abajo. Tocá una fila para ver de dónde salen.</div>
+              </div>
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 140px", gap: 8, padding: "8px 16px", background: "#fafaf8", borderBottom: "1px solid #eee", fontSize: 10, fontWeight: 700, color: "#888", textTransform: "uppercase" }}>
+                <div>Semi elaborado</div><div style={{ textAlign: "right" }}>Necesario</div>
+              </div>
+              {semis.map(x => (
+                <div key={x.receta_id}>
+                  <div data-testid="semi-fila" onClick={() => setSemiAbierto(semiAbierto === x.receta_id ? null : x.receta_id)} style={{ display: "grid", gridTemplateColumns: "1fr 140px", gap: 8, padding: "8px 16px", borderBottom: "1px solid #f5f5f5", fontSize: 13, alignItems: "center", cursor: "pointer", background: semiAbierto === x.receta_id ? "#fffaf0" : "transparent" }}>
+                    <div style={{ color: "#333" }}>{semiAbierto === x.receta_id ? "▾" : "▸"} {x.nombre}</div>
+                    <div style={{ textAlign: "right", color: "#555", fontWeight: 600 }}>{fmtUnid(x.cantidad)} u.</div>
+                  </div>
+                  {semiAbierto === x.receta_id && (x.desglose || []).map(d => (
+                    <div key={d.origen} data-testid="semi-desglose" style={{ display: "grid", gridTemplateColumns: "1fr 140px", gap: 8, padding: "6px 16px 6px 36px", borderBottom: "1px solid #f8f8f8", fontSize: 12, color: d.suelta ? "#1d6fa5" : "#666", background: "#fffdf7" }}>
+                      <div>{d.suelta ? "Venta suelta" : `En ${d.origen}`}</div>
+                      <div style={{ textAlign: "right" }}>{fmtUnid(d.cantidad)} u.</div>
+                    </div>
+                  ))}
+                </div>
+              ))}
+              <div style={{ display: "grid", gridTemplateColumns: "1fr 140px", gap: 8, padding: "8px 16px", fontSize: 13, alignItems: "center", background: "#f4f4ef", fontWeight: 700 }}>
+                <div style={{ color: "#555" }}>Total semi elaborados</div>
+                <div style={{ textAlign: "right", color: "#333" }}>{fmtUnid(totalSemis)} u.</div>
+              </div>
             </div>
           )}
 
