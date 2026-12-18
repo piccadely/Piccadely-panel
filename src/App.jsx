@@ -12469,31 +12469,43 @@ exportarPDF(`pedidos_${tabFin}_${tagFin}.pdf`, tabFin === "entregados" ? "Pedido
       }
 
       // Repartidores en tránsito: SOLO LECTURA, para dejar en un monitor. Reordena lo que ya está en memoria:
-      // tandas "en_reparto" del local (GET /api/tandas) + sus pedidos de pedidosProcesados (con overrides de
-      // dirección y barrio), sin los ya entregados. Una tarjeta por repartidor; sus tandas separadas adentro.
-      // Sin endpoints ni polling propios: se actualiza con lo que el panel ya carga.
+      // TODOS los pedidos "En camino" del local (pedidosProcesados, con overrides de dirección, barrio y medio de
+      // pago), estén o no en una tanda (GET /api/tandas solo aporta nombre, hora y repartidor de la tanda).
+      // Una tarjeta por repartidor (el del pedido; si no tiene y está en una tanda, el de la tanda; si no, "Sin
+      // asignar", al final). Adentro, un grupo por tanda y "Sin tanda". Sin endpoints ni polling propios.
       if (vista === "transito") {
         const horaArmada = (iso) => {
           if (!iso) return "";
           const d = new Date(iso);
           return isNaN(d) ? "" : new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
         };
+        // Efectivo = mismo criterio que la caja (medio de pago en EFECTIVO_CAJA, con el override del panel) y
+        // además marcado para COBRAR en la entrega (si ya se pagó, el repartidor no lleva plata).
+        const esEfectivo = (p) => !!p.cobrar && EFECTIVO_CAJA.includes(p.medioPago);
+        const SIN_ASIGNAR = "Sin asignar";
+        const tandaPorId = Object.fromEntries(tandas.map(t => [t.id, t]));
         const porRepartidor = {};
-        for (const t of tandas) {
-          if (t.estado !== "en_reparto" || t.local !== transitoLocal) continue;
-          const pendientes = pedidosProcesados.filter(p => p.tandaId === t.id && p.estado !== "Entregado");
-          if (pendientes.length === 0) continue;   // tanda sin pedidos pendientes: no se muestra
-          const rep = t.repartidor || "Sin asignar";
-          (porRepartidor[rep] ||= { repartidor: rep, tandas: [], total: 0 });
-          porRepartidor[rep].tandas.push({ ...t, pendientes });
-          porRepartidor[rep].total += pendientes.length;
+        for (const p of pedidosProcesados) {
+          if (p.estado !== "En camino" || p.local !== transitoLocal) continue;
+          const tanda = p.tandaId != null ? tandaPorId[p.tandaId] : null;
+          const repPedido = p.repartidor && p.repartidor !== SIN_ASIGNAR ? p.repartidor : null;
+          const rep = repPedido || tanda?.repartidor || SIN_ASIGNAR;
+          const r = (porRepartidor[rep] ||= { repartidor: rep, grupos: {}, total: 0, efectivo: 0 });
+          const clave = tanda ? `t${tanda.id}` : "sin";
+          (r.grupos[clave] ||= tanda ? { clave, id: tanda.id, nombre: tanda.nombre, createdAt: tanda.createdAt, sinTanda: false, pendientes: [] }
+                                     : { clave, sinTanda: true, pendientes: [] }).pendientes.push(p);
+          r.total++;
+          if (esEfectivo(p)) r.efectivo++;
         }
         const tarjetas = Object.values(porRepartidor)
-          .map(r => ({ ...r, tandas: r.tandas.sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || ""))) }))
-          .sort((a, b) => a.repartidor.localeCompare(b.repartidor));
-        const pedidosEnCamino = tarjetas.reduce((a, r) => a + r.total, 0);
+          .map(r => ({ ...r, tandas: Object.values(r.grupos).sort((a, b) => (a.sinTanda - b.sinTanda) || String(a.createdAt || "").localeCompare(String(b.createdAt || ""))) }))
+          .sort((a, b) => ((a.repartidor === SIN_ASIGNAR) - (b.repartidor === SIN_ASIGNAR)) || a.repartidor.localeCompare(b.repartidor));
+        const pedidosEnCamino = tarjetas.reduce((a, r) => a + r.total, 0);            // incluye "Sin asignar"
+        const repartidoresEnCalle = tarjetas.filter(r => r.repartidor !== SIN_ASIGNAR).length;   // "Sin asignar" no es un repartidor
         const NARANJA = "#F68B32";
-        const tituloTanda = (t) => t.nombre || `Tanda #${t.id}`;
+        const ROJO = "#c0392b";
+        const tituloTanda = (t) => t.sinTanda ? "Sin tanda" : (t.nombre || `Tanda #${t.id}`);
+        const subtituloGrupo = (t) => tituloTanda(t) + (!t.sinTanda && horaArmada(t.createdAt) ? ` · Armada ${horaArmada(t.createdAt)}` : "");
         const Stat = ({ valor, etiqueta, testid }) => (
           <div data-testid={testid} style={{ background: "#fff", border: "1px solid #eee", borderRadius: 14, padding: "14px 22px", minWidth: 180 }}>
             <div style={{ fontSize: 44, fontWeight: 800, color: "#222", lineHeight: 1.1 }}>{valor}</div>
@@ -12517,7 +12529,7 @@ exportarPDF(`pedidos_${tabFin}_${tagFin}.pdf`, tabFin === "entregados" ? "Pedido
                 </div>
               </div>
               <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginBottom: 24 }}>
-                <Stat testid="stat-repartidores" valor={tarjetas.length} etiqueta={tarjetas.length === 1 ? "repartidor en la calle" : "repartidores en la calle"} />
+                <Stat testid="stat-repartidores" valor={repartidoresEnCalle} etiqueta={repartidoresEnCalle === 1 ? "repartidor en la calle" : "repartidores en la calle"} />
                 <Stat testid="stat-pedidos" valor={pedidosEnCamino} etiqueta={pedidosEnCamino === 1 ? "pedido en camino" : "pedidos en camino"} />
                 <Stat testid="stat-local" valor={transitoLocal} etiqueta="local" />
               </div>
@@ -12532,25 +12544,29 @@ exportarPDF(`pedidos_${tabFin}_${tagFin}.pdf`, tabFin === "entregados" ? "Pedido
                         <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "16px 20px", borderBottom: "1px solid #eee", background: "#fafaf8" }}>
                           <div style={{ flex: 1, minWidth: 0 }}>
                             <div data-testid="transito-repartidor" style={{ fontSize: 26, fontWeight: 800, color: "#222" }}>{r.repartidor}</div>
-                            {una && <div style={{ fontSize: 17, color: "#666", marginTop: 2 }}>{tituloTanda(una)}{horaArmada(una.createdAt) && ` · Armada ${horaArmada(una.createdAt)}`}</div>}
-                            {!una && <div style={{ fontSize: 17, color: "#666", marginTop: 2 }}>{r.tandas.length} tandas</div>}
+                            {una && <div style={{ fontSize: 17, color: "#666", marginTop: 2 }}>{subtituloGrupo(una)}</div>}
+                            {!una && <div style={{ fontSize: 17, color: "#666", marginTop: 2 }}>{(() => { const n = r.tandas.filter(g => !g.sinTanda).length; return [n ? `${n} tanda${n !== 1 ? "s" : ""}` : "", r.tandas.some(g => g.sinTanda) ? "sin tanda" : ""].filter(Boolean).join(" + "); })()}</div>}
                           </div>
                           <div style={{ textAlign: "right" }}>
                             <div data-testid="transito-total" style={{ fontSize: 60, fontWeight: 800, color: NARANJA, lineHeight: 1 }}>{r.total}</div>
                             <div style={{ fontSize: 14, color: "#888" }}>{r.total === 1 ? "pedido" : "pedidos"}</div>
+                            {r.efectivo > 0 && <div data-testid="transito-efectivo" style={{ fontSize: 17, fontWeight: 800, color: ROJO, marginTop: 4 }}>💵 {r.efectivo} en efectivo</div>}
                           </div>
                         </div>
                         {r.tandas.map(t => (
-                          <div key={t.id}>
+                          <div key={t.clave}>
                             {!una && (
-                              <div style={{ padding: "10px 20px", background: "#f4f4ef", fontSize: 17, fontWeight: 700, color: "#555", display: "flex", justifyContent: "space-between", gap: 8 }}>
-                                <span>{tituloTanda(t)}{horaArmada(t.createdAt) && ` · Armada ${horaArmada(t.createdAt)}`}</span>
+                              <div data-testid="transito-grupo" style={{ padding: "10px 20px", background: "#f4f4ef", fontSize: 17, fontWeight: 700, color: "#555", display: "flex", justifyContent: "space-between", gap: 8 }}>
+                                <span>{subtituloGrupo(t)}</span>
                                 <span>{t.pendientes.length}</span>
                               </div>
                             )}
                             {t.pendientes.map(p => (
                               <div key={p.id} data-testid="transito-pedido" style={{ display: "flex", gap: 14, padding: "12px 20px", borderBottom: "1px solid #f2f2f2", alignItems: "baseline" }}>
-                                <div style={{ fontSize: 22, fontWeight: 800, color: "#333", minWidth: 86 }}>{p.numero}</div>
+                                <div style={{ minWidth: 86, display: "flex", alignItems: "center", gap: 8, flexShrink: 0 }}>
+                                  <div style={{ fontSize: 22, fontWeight: 800, color: "#333" }}>{p.numero}</div>
+                                  {esEfectivo(p) && <div data-testid="transito-badge-efectivo" style={{ display: "inline-block", background: ROJO, color: "#fff", fontSize: 13, fontWeight: 800, padding: "3px 8px", borderRadius: 6, letterSpacing: 0.5, whiteSpace: "nowrap" }}>EN EFECTIVO</div>}
+                                </div>
                                 <div style={{ minWidth: 0 }}>
                                   <div style={{ fontSize: 21, color: "#222" }}>{p.direccion || "Sin dirección"}</div>
                                   {p.barrio && <div style={{ fontSize: 15, color: "#888", marginTop: 2 }}>{p.barrio}</div>}
