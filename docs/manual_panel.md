@@ -31,7 +31,7 @@ Sesión de emergencia: si el sistema de mail está caído y no llega el código 
 - "📦 Stock" (admin, superadmin, encargado, solo lectura): "📦 Stock actual", "📥 Ingreso de mercadería" (admin/encargado), "📋 Recuento" (admin/encargado), "📖 Recetas", "🧮 Productos necesarios", "📦 Productos utilizados", "🧾 Insumos" (admin).
 - "💬 WhatsApp", "📋 Plantillas de WhatsApp", "⚙️ Configuración WhatsApp" (admin).
 - "👥 Clientes" y "💼 Ventas a realizar" (admin; el comercial los tiene en su menú).
-- "🚚 Tandas activas", "💰 Caja", "📥 Importar pedidos" (admin), "📋 Pedidos finalizados", "🔧 Análisis de producción", "🍳 Tablero de cocina", "🗺️ Mapa de pedidos", "← Volver al panel".
+- "🚚 Tandas activas", "🛵 Repartidores en tránsito", "💰 Caja", "📥 Importar pedidos" (admin), "📋 Pedidos finalizados", "🔧 Análisis de producción", "🍳 Tablero de cocina", "🗺️ Mapa de pedidos", "← Volver al panel".
 
 ---
 
@@ -140,6 +140,14 @@ Despachar y cerrar la tanda: ☰ → "🚚 Tandas activas" (o el botón "🚚 Ta
 - "↩️ Deshacer": deshace la tanda; los pedidos quedan sueltos y conservan su estado.
 - "✕ Quitar de la tanda": saca un pedido.
 - A una tanda ya despachada no se le pueden agregar pedidos ("La tanda ya fue despachada; no se le pueden agregar pedidos.").
+
+Repartidores en tránsito: ☰ → "🛵 Repartidores en tránsito" (todos menos comercial; los mismos que ven "🚚 Tandas activas"). Pantalla solo de lectura, en letra grande, pensada para dejar abierta en un monitor. Elegí el local con "A. Thomas" / "French".
+- Arriba, tres números: repartidores en la calle, pedidos en camino y el local.
+- Una tarjeta por repartidor con tandas "En reparto" (despachadas). En el encabezado: nombre del repartidor, nombre de la tanda (o "Tanda #N"), "Armada HH:MM" (la hora en que se ARMÓ la tanda, no la de salida) y, grande, la cantidad de pedidos pendientes. Si el repartidor tiene más de una tanda en reparto, va una sola tarjeta con el total y cada tanda separada adentro.
+- Una fila por pedido: número y dirección, con el barrio abajo. Si la dirección o el barrio se corrigieron en el pedido, se ve la corrección.
+- Los pedidos ya entregados no aparecen y bajan el contador. Cuando una tanda no tiene más pedidos pendientes, desaparece; si no queda nadie en la calle dice "No hay repartidores en tránsito". Las tandas armadas que todavía no se despacharon no aparecen.
+- No tiene botones: para despachar o entregar usá "🚚 Tandas activas".
+- Se actualiza sola con los despachos y entregas que se hagan en el panel de ESA misma compu. Lo que se cambie desde otra compu o celular se ve al recargar la página (F5).
 
 ### 2.9 Comandas
 - Individual: tarjeta del pedido → "🖨️ Imprimir comanda". El círculo naranja dice cuántas veces se imprimió. No cambia el estado.

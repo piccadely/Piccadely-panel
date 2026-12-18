@@ -9589,6 +9589,7 @@ const [facturasMap, setFacturasMap] = useState({});
       const [tandaNombre, setTandaNombre] = useState("");
       const [tandaError, setTandaError] = useState("");
       const [tandaVistaLocal, setTandaVistaLocal] = useState("A. Thomas"); // local mostrado en la vista "Tandas activas"
+      const [transitoLocal, setTransitoLocal] = useState("A. Thomas");     // local mostrado en "Repartidores en tránsito"
       const [repartidoresLista, setRepartidoresLista] = useState(REPARTIDORES_DEFAULT);
       const [varNombre, setVarNombre] = useState("");
       const [varPrecio, setVarPrecio] = useState("");
@@ -11098,6 +11099,7 @@ const estaVencido = horaInicio && ahora >= horaInicio && fechaPedido === HOY && 
                   {esAdmin && <button style={s.dropItem} onClick={() => { setVista("clientes"); setMenuAbierto(false); }}>👥 Clientes</button>}
                   {esAdmin && <button style={s.dropItem} onClick={() => { setVista("ventasRealizar"); setMenuAbierto(false); }}>💼 Ventas a realizar</button>}
                   <button style={s.dropItem} onClick={() => { setVista("tandas"); setMenuAbierto(false); }}>🚚 Tandas activas</button>
+                  <button style={s.dropItem} onClick={() => { setVista("transito"); setMenuAbierto(false); }}>🛵 Repartidores en tránsito</button>
                   <button style={s.dropItem} onClick={() => { setVista("caja"); setMenuAbierto(false); }}>💰 Caja</button>
                   {esAdmin && <button style={s.dropItem} onClick={() => { setVista("importar"); setMenuAbierto(false); }}>📥 Importar pedidos</button>}
                   <button style={s.dropItem} onClick={() => { setVista("finalizados"); setMenuAbierto(false); }}>📋 Pedidos finalizados</button>
@@ -12466,8 +12468,109 @@ exportarPDF(`pedidos_${tabFin}_${tagFin}.pdf`, tabFin === "entregados" ? "Pedido
         );
       }
 
+      // Repartidores en tránsito: SOLO LECTURA, para dejar en un monitor. Reordena lo que ya está en memoria:
+      // tandas "en_reparto" del local (GET /api/tandas) + sus pedidos de pedidosProcesados (con overrides de
+      // dirección y barrio), sin los ya entregados. Una tarjeta por repartidor; sus tandas separadas adentro.
+      // Sin endpoints ni polling propios: se actualiza con lo que el panel ya carga.
+      if (vista === "transito") {
+        const horaArmada = (iso) => {
+          if (!iso) return "";
+          const d = new Date(iso);
+          return isNaN(d) ? "" : new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", hour: "2-digit", minute: "2-digit", hour12: false }).format(d);
+        };
+        const porRepartidor = {};
+        for (const t of tandas) {
+          if (t.estado !== "en_reparto" || t.local !== transitoLocal) continue;
+          const pendientes = pedidosProcesados.filter(p => p.tandaId === t.id && p.estado !== "Entregado");
+          if (pendientes.length === 0) continue;   // tanda sin pedidos pendientes: no se muestra
+          const rep = t.repartidor || "Sin asignar";
+          (porRepartidor[rep] ||= { repartidor: rep, tandas: [], total: 0 });
+          porRepartidor[rep].tandas.push({ ...t, pendientes });
+          porRepartidor[rep].total += pendientes.length;
+        }
+        const tarjetas = Object.values(porRepartidor)
+          .map(r => ({ ...r, tandas: r.tandas.sort((a, b) => String(a.createdAt || "").localeCompare(String(b.createdAt || ""))) }))
+          .sort((a, b) => a.repartidor.localeCompare(b.repartidor));
+        const pedidosEnCamino = tarjetas.reduce((a, r) => a + r.total, 0);
+        const NARANJA = "#F68B32";
+        const tituloTanda = (t) => t.nombre || `Tanda #${t.id}`;
+        const Stat = ({ valor, etiqueta, testid }) => (
+          <div data-testid={testid} style={{ background: "#fff", border: "1px solid #eee", borderRadius: 14, padding: "14px 22px", minWidth: 180 }}>
+            <div style={{ fontSize: 44, fontWeight: 800, color: "#222", lineHeight: 1.1 }}>{valor}</div>
+            <div style={{ fontSize: 16, color: "#777", marginTop: 4 }}>{etiqueta}</div>
+          </div>
+        );
+        return (
+          <div style={s.wrap}>
+            {Header()}
+            <div style={{ padding: 24 }}>
+              <div style={{ display: "flex", alignItems: "center", gap: 16, marginBottom: 20, flexWrap: "wrap" }}>
+                <button style={s.btnVolver} onClick={() => setVista("panel")}>← Volver</button>
+                <h2 style={{ fontSize: 30, fontWeight: 800, color: NARANJA, margin: 0 }}>🛵 Repartidores en tránsito</h2>
+                <div style={{ display: "flex", gap: 8, marginLeft: "auto" }}>
+                  {["A. Thomas", "French"].map(loc => (
+                    <button key={loc} onClick={() => setTransitoLocal(loc)}
+                      style={{ fontSize: 16, fontWeight: 700, padding: "8px 18px", borderRadius: 8, border: "1px solid", cursor: "pointer", borderColor: transitoLocal === loc ? "#333" : "#ddd", background: transitoLocal === loc ? "#333" : "#fff", color: transitoLocal === loc ? "#fff" : "#555" }}>
+                      {loc}
+                    </button>
+                  ))}
+                </div>
+              </div>
+              <div style={{ display: "flex", gap: 14, flexWrap: "wrap", marginBottom: 24 }}>
+                <Stat testid="stat-repartidores" valor={tarjetas.length} etiqueta={tarjetas.length === 1 ? "repartidor en la calle" : "repartidores en la calle"} />
+                <Stat testid="stat-pedidos" valor={pedidosEnCamino} etiqueta={pedidosEnCamino === 1 ? "pedido en camino" : "pedidos en camino"} />
+                <Stat testid="stat-local" valor={transitoLocal} etiqueta="local" />
+              </div>
+              {tarjetas.length === 0 ? (
+                <div data-testid="transito-vacio" style={{ fontSize: 26, color: "#999", textAlign: "center", padding: "60px 20px" }}>No hay repartidores en tránsito</div>
+              ) : (
+                <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(360px, 1fr))", gap: 18, alignItems: "start" }}>
+                  {tarjetas.map(r => {
+                    const una = r.tandas.length === 1 ? r.tandas[0] : null;
+                    return (
+                      <div key={r.repartidor} data-testid="transito-tarjeta" style={{ background: "#fff", border: "1px solid #e5e5e0", borderRadius: 14, overflow: "hidden", boxShadow: "0 1px 4px rgba(0,0,0,0.05)" }}>
+                        <div style={{ display: "flex", alignItems: "center", gap: 12, padding: "16px 20px", borderBottom: "1px solid #eee", background: "#fafaf8" }}>
+                          <div style={{ flex: 1, minWidth: 0 }}>
+                            <div data-testid="transito-repartidor" style={{ fontSize: 26, fontWeight: 800, color: "#222" }}>{r.repartidor}</div>
+                            {una && <div style={{ fontSize: 17, color: "#666", marginTop: 2 }}>{tituloTanda(una)}{horaArmada(una.createdAt) && ` · Armada ${horaArmada(una.createdAt)}`}</div>}
+                            {!una && <div style={{ fontSize: 17, color: "#666", marginTop: 2 }}>{r.tandas.length} tandas</div>}
+                          </div>
+                          <div style={{ textAlign: "right" }}>
+                            <div data-testid="transito-total" style={{ fontSize: 60, fontWeight: 800, color: NARANJA, lineHeight: 1 }}>{r.total}</div>
+                            <div style={{ fontSize: 14, color: "#888" }}>{r.total === 1 ? "pedido" : "pedidos"}</div>
+                          </div>
+                        </div>
+                        {r.tandas.map(t => (
+                          <div key={t.id}>
+                            {!una && (
+                              <div style={{ padding: "10px 20px", background: "#f4f4ef", fontSize: 17, fontWeight: 700, color: "#555", display: "flex", justifyContent: "space-between", gap: 8 }}>
+                                <span>{tituloTanda(t)}{horaArmada(t.createdAt) && ` · Armada ${horaArmada(t.createdAt)}`}</span>
+                                <span>{t.pendientes.length}</span>
+                              </div>
+                            )}
+                            {t.pendientes.map(p => (
+                              <div key={p.id} data-testid="transito-pedido" style={{ display: "flex", gap: 14, padding: "12px 20px", borderBottom: "1px solid #f2f2f2", alignItems: "baseline" }}>
+                                <div style={{ fontSize: 22, fontWeight: 800, color: "#333", minWidth: 86 }}>{p.numero}</div>
+                                <div style={{ minWidth: 0 }}>
+                                  <div style={{ fontSize: 21, color: "#222" }}>{p.direccion || "Sin dirección"}</div>
+                                  {p.barrio && <div style={{ fontSize: 15, color: "#888", marginTop: 2 }}>{p.barrio}</div>}
+                                </div>
+                              </div>
+                            ))}
+                          </div>
+                        ))}
+                      </div>
+                    );
+                  })}
+                </div>
+              )}
+            </div>
+          </div>
+        );
+      }
+
       if (vista === "tandas") {
-        const tandasActivas = tandas.filter(t => (t.estado === "armada" || t.estado === "en_reparto") && t.local === tandaVistaLocal);
+        const tandasActivas =tandas.filter(t => (t.estado === "armada" || t.estado === "en_reparto") && t.local === tandaVistaLocal);
         const etiquetaEstadoTanda = (e) => e === "en_reparto" ? "En reparto" : e === "armada" ? "Armada" : e;
         return (
           <div style={s.wrap}>
