@@ -9554,7 +9554,7 @@ const [facturasMap, setFacturasMap] = useState({});
       const [descuentoRetiro, setDescuentoRetiro] = useState(false);   // alta manual: toggle 10% OFF Retiro (descuento DERIVADO, no ítem del carrito).
       const [envioZona, setEnvioZona] = useState("");                  // alta manual: zona de envío elegida ("" = sin envío).
       const [cotizacion, setCotizacion] = useState(null);              // alta manual: mini-modal "Crear cotización" ({ validaHasta, error, generando }) o null.
-      const [pedidoCreado, setPedidoCreado] = useState(false);   // false o el número del pedido recién creado (ej. "#M123")
+      const [pedidoCreado, setPedidoCreado] = useState(false);   // false o el número del pedido recién creado (ej. "#A123"; los viejos son "#M…")
       const [creandoPedido, setCreandoPedido] = useState(false);
       const creandoPedidoRef = useRef(false);   // guarda contra doble click antes de que React re-renderice el botón
       const [errorAlta, setErrorAlta] = useState("");

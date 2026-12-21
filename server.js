@@ -27,6 +27,12 @@ import { MAX_TEXTO as MAX_TEXTO_PEDIDO, NO_DISPONIBLE as ASISTENTE_NO_DISPONIBLE
 const requireCJS = createRequire(import.meta.url); // server.js es ESM; require solo para el JSON de polígonos
 const { Pool } = pg;
 
+// ─── NUMERACIÓN DE PEDIDOS MANUALES ──────────────────────────────────
+// Prefijo y secuencia van JUNTOS: una serie nueva necesita su propia secuencia para arrancar en 1. Para cambiar la
+// serie alcanza con esta línea (initDB crea la secuencia que diga). Las series anteriores (#M…, secuencia
+// pedidos_manuales_seq) quedan como están. Nada del panel depende del prefijo: los pedidos se buscan por id.
+const NUMERACION_MANUAL = { prefijo: "A", secuencia: "pedidos_manuales_numero_a_seq" };
+
 // ─── VALIDACIÓN DE VARIABLES DE ENTORNO ──────────────────────────────
 // Obligatorias: sin estas el server NO puede funcionar -> FATAL.
 const REQUIRED_ENV = [
@@ -801,7 +807,8 @@ async function crearEsquema(pool) {
     detalle JSONB,
     created_at TIMESTAMP DEFAULT NOW()
   );`);
-  await pool.query(`CREATE SEQUENCE IF NOT EXISTS pedidos_manuales_seq START 1;`);
+  await pool.query(`CREATE SEQUENCE IF NOT EXISTS pedidos_manuales_seq START 1;`);   // serie vieja #M: ya no se usa, no se toca
+  await pool.query(`CREATE SEQUENCE IF NOT EXISTS ${NUMERACION_MANUAL.secuencia} START 1;`);   // serie actual (NUMERACION_MANUAL)
   await pool.query(`INSERT INTO repartidores (nombre) VALUES ('Sin asignar') ON CONFLICT (nombre) DO NOTHING;`);
   // Índices para la búsqueda de cliente por email (autocompletar alta manual). Solo aceleran.
   await pool.query(`CREATE INDEX IF NOT EXISTS idx_manuales_email ON pedidos_manuales (lower(email));`);
@@ -2229,8 +2236,8 @@ app.post("/api/pedidos-manuales", requireAuth, async (req, res) => {
   try {
     client = await pool.connect();
     await client.query("BEGIN");
-    const seqRes = await client.query("SELECT nextval('pedidos_manuales_seq') AS n");
-    const numero = `#M${seqRes.rows[0].n}`;
+    const seqRes = await client.query("SELECT nextval($1::regclass) AS n", [NUMERACION_MANUAL.secuencia]);
+    const numero = `#${NUMERACION_MANUAL.prefijo}${seqRes.rows[0].n}`;
     await client.query(`
       INSERT INTO pedidos_manuales (id, numero, cliente, telefono, email, direccion, entre_calles, barrio, zona, fecha, franja, productos, total_num, total, pago, medio_pago, cobrar, tab_actual, local, nota, es_corporativo, lineas)
       VALUES ($1,$2,$3,$4,$5,$6,$7,$8,$9,$10,$11,$12,$13,$14,$15,$16,$17,$18,$19,$20,$21,$22)

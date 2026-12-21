@@ -188,7 +188,7 @@ Pestaña "➕ Nuevo pedido" (todos menos solo lectura; el comercial también).
    - "Agregar envío": elegí la zona de envío con su precio (uno solo por pedido).
    - "🏷️ 10% OFF Retiro": descuento del 10% sobre los productos (sin el envío).
    - "+ Producto variable": para algo que no está en el catálogo: "Nombre del producto", "Precio", "Cant" → "+ Agregar variable". Un precio negativo funciona como descuento.
-5. Tocá "✅ Crear pedido" (se habilita con nombre y al menos un producto; mientras guarda dice "Creando pedido…"). Sale "✅ Pedido #M… creado correctamente" y el pedido aparece en la pestaña elegida, con etiqueta "MANUAL".
+5. Tocá "✅ Crear pedido" (se habilita con nombre y al menos un producto; mientras guarda dice "Creando pedido…"). Sale "✅ Pedido #A… creado correctamente" y el pedido aparece en la pestaña elegida, con etiqueta "MANUAL". Los pedidos manuales nuevos (también los del importador de Excel) se numeran #A1, #A2…; los cargados antes conservan su número #M… y se abren, cobran y facturan igual.
 - Si no se pudo guardar, sale en rojo "⚠️ El pedido NO se creó: …" y lo que cargaste queda en el formulario: revisalo y tocá "✅ Crear pedido" de nuevo (no se duplica: si dio error, no quedó nada guardado).
 - "📄 Crear cotización": arma un PDF con lo cargado ("Válida hasta", "Empresa (opcional)" → "Descargar PDF"). No crea el pedido.
 
