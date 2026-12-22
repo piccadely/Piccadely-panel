@@ -209,6 +209,8 @@ import { Fragment, useState, useEffect, useRef, useMemo, useSyncExternalStore } 
       return new Date().toISOString().split("T")[0];
     }
 
+    const COPIAS_COMANDA_TANDA = 2;   // copias de cada comanda al tocar "🖨️ Imprimir" en una tanda ("🚚 Tandas activas")
+
     // ─── COMANDA: ESC/POS + impresión por QZ Tray ────────────────────────
     // Compartido entre la impresión individual (imprimirComanda) y el lote
     // (imprimirComandasLote). El formato/template y la config de QZ son los
@@ -10920,6 +10922,79 @@ const estaVencido = horaInicio && ahora >= horaInicio && fechaPedido === HOY && 
         });
       }
 
+      // ─── IMPRIMIR COMANDAS DE UNA TANDA ("🚚 Tandas activas") ───
+      // Mismo camino que el lote: cada ticket es comandaLineasESCPOS (la comanda individual, con su corte de papel),
+      // todo en una sola tirada por imprimirRawQZ; sin QZ, el mismo documento HTML del lote (una comanda por página).
+      // Las copias se repiten desde afuera: pedido 1, pedido 1, pedido 2, pedido 2… en el orden de la tanda.
+      // comandas_impresas: igual que el lote, +1 por PEDIDO (una llamada a /imprimir por pedido, no por copia).
+      async function imprimirComandasTanda(t, pedidosDeTanda) {
+        const lote = pedidosDeTanda.filter(p => {
+          const est = pedidosLocales[p.id]?.estado || p.estado;
+          return est !== "Anulado" && est !== "Entregado";
+        });
+        if (lote.length === 0) return;
+        const total = lote.length * COPIAS_COMANDA_TANDA;
+        if (!window.confirm(`¿Imprimir ${total} comanda${total !== 1 ? "s" : ""} (${COPIAS_COMANDA_TANDA} por pedido) de la Tanda #${t.id}?`)) return;
+        // Mismos datos que la comanda individual de cada pedido.
+        const datos = lote.flatMap(p => Array.from({ length: COPIAS_COMANDA_TANDA }, () => ({
+          p,
+          estadoActual: pedidosLocales[p.id]?.estado || "Por empaquetar",
+          repartidorActual: pedidosLocales[p.id]?.repartidor || "Sin asignar",
+          cobrar: pedidosLocales[p.id]?.cobrar,
+        })));
+        const dataTanda = datos.map(d => comandaLineasESCPOS(d.p, d.estadoActual, d.repartidorActual, d.cobrar).join("")).join("");
+        // Fallback (sin QZ): mismo template HTML que el lote de comandas, una comanda por página.
+        const fallbackTanda = () => {
+          const bloques = datos.map(({ p, estadoActual, repartidorActual, cobrar }) => `<div class="comanda">
+            <div class="centro"><div class="titulo">Piccadely</div><div style="font-size:11px;">comanda de pedido</div></div>
+            <div class="linea"></div>
+            <div class="fila" style="font-size:15px;"><span><b>${p.numero}</b></span><span>${p.fechaDisplay ? new Date(p.fechaDisplay+"T12:00:00").toLocaleDateString("es-AR",{day:"numeric",month:"long"}) : "-"}</span></div>
+            <div class="fila" style="font-size:15px;"><span>${p.franjaDisplay}</span><span>${p.zona || ""}</span></div>
+            ${!p.fechaDisplay ? `<div class="cobrar">📅 SIN FECHA: cargala</div>` : ""}
+            <div class="linea"></div>
+            <div class="label">Cliente</div><div class="valor">${p.cliente}</div><div class="valor">${p.telefono}</div>
+            <div class="label">Direccion</div><div class="valor">${p.direccion}${p.barrio ? ", "+p.barrio : ""}</div>
+            <div class="linea"></div>
+            <div class="label">Productos</div>${p.productos.split(", ").map(pr => {
+              const m = pr.match(/^(.+) x(\d+)$/);
+              if (!m) return "<div>- " + pr + "</div>";
+              const cant = Number(m[2]);
+              const chip = cant > 1
+                ? "font-weight:bold;font-size:16px;background:#000;color:#fff;padding:0 4px;border-radius:3px;min-width:20px;text-align:center;"
+                : "font-weight:bold;font-size:14px;border:1px solid #000;padding:0 4px;border-radius:3px;min-width:20px;text-align:center;";
+              return '<div style="display:flex;align-items:flex-start;gap:5px;margin:2px 0;"><span style="' + chip + '">x' + cant + '</span><span>' + m[1].trim() + '</span></div>';
+            }).join("")}
+            ${p.nota ? (!p.fechaDisplay ? `<div class="linea"></div><div class="label">Nota del cliente</div><div style="font-weight:bold;font-size:14px;border:2px solid #000;padding:4px;">${p.nota}</div>` : `<div class="linea"></div><div class="label">Nota</div><div style="font-style:italic;">${p.nota}</div>`) : ""}
+            <div class="linea"></div>
+            <div class="fila"><span class="label">Medio de pago</span><span>${p.medioPago}</span></div>
+            <div class="total">${p.total}</div>
+            ${cobrar ? `<div class="cobrar">** COBRAR EN ENTREGA **</div>` : ""}
+            <div class="linea"></div>
+            <div class="fila"><span class="label">Repartidor</span><span>${repartidorActual}</span></div>
+            <div style="text-align:center;font-size:11px;border:1px solid #000;padding:3px;">${estadoActual}</div>
+            <div class="linea"></div>
+            <div class="centro" style="font-size:10px;color:#888;">Piccadely - juntadely</div>
+          </div>`).join("");
+          const ventana = window.open("", "_blank", "width=400,height=600");
+          if (!ventana) { alert("El navegador bloqueó la ventana de impresión. Habilitá las ventanas emergentes (pop-ups) para este sitio y reintentá."); return; }
+          ventana.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Comandas (${datos.length})</title>
+            <style>* { margin:0; padding:0; box-sizing:border-box; } body { font-family:'Courier New',monospace; font-size:12px; color:#000; } .comanda { width:80mm; padding:4mm; } .comanda:not(:last-child) { break-after:page; page-break-after:always; } .centro { text-align:center; } .titulo { font-size:18px; font-weight:bold; margin-bottom:2px; } .linea { border-top:1px dashed #000; margin:6px 0; } .fila { display:flex; justify-content:space-between; margin:2px 0; } .label { font-weight:bold; font-size:10px; text-transform:uppercase; color:#555; margin-top:6px; margin-bottom:1px; } .valor { font-size:12px; } .total { font-size:15px; font-weight:bold; text-align:right; margin-top:4px; } .cobrar { text-align:center; font-size:16px; font-weight:bold; border:2px solid #000; padding:6px; margin:8px 0; } @media print { @page { margin:0; size:80mm auto; } }</style></head><body>
+            ${bloques}
+            <script>window.onload=function(){window.print();}<\/script></body></html>`);
+          ventana.document.close();
+        };
+
+        await imprimirRawQZ(dataTanda, fallbackTanda);
+
+        // Igual que el lote: marcado optimista +1 por pedido y la misma llamada a /imprimir (una por pedido).
+        lote.forEach(p => {
+          setComandasImpresas(prev => ({ ...prev, [p.id]: (prev[p.id] || 0) + 1 }));
+          axios.post(`${API}/api/pedidos/${p.id}/imprimir`, { usuario: usuario.nombre_completo })
+            .then(res => setComandasImpresas(prev => ({ ...prev, [p.id]: res.data.comandasImpresas })))
+            .catch(() => {});
+        });
+      }
+
       const conteos = {};
       TABS.forEach(t => { conteos[t.id] = pedidosActivos.filter(p => p.tabActual === t.id).length; });
       const totalFiltrados = filtrados.length;
@@ -12639,6 +12714,7 @@ exportarPDF(`pedidos_${tabFin}_${tagFin}.pdf`, tabFin === "entregados" ? "Pedido
               {tandasActivas.length === 0 && <div style={s.empty}>No hay tandas activas en {tandaVistaLocal}.</div>}
               {tandasActivas.map(t => {
                 const pedidosDeTanda = pedidosProcesados.filter(p => p.tandaId === t.id);
+                const imprimibles = pedidosDeTanda.filter(p => { const est = pedidosLocales[p.id]?.estado || p.estado; return est !== "Anulado" && est !== "Entregado"; }).length;
                 return (
                   <div key={t.id} style={{ marginBottom: 20, border: "1px solid #e0d4f7", borderRadius: 10, overflow: "hidden" }}>
                     <div style={{ background: "#7c3aed", color: "#fff", padding: "10px 16px", display: "flex", alignItems: "center", gap: 12, flexWrap: "wrap" }}>
@@ -12650,6 +12726,9 @@ exportarPDF(`pedidos_${tabFin}_${tagFin}.pdf`, tabFin === "entregados" ? "Pedido
                       <div style={{ marginLeft: "auto", display: "flex", gap: 8, flexWrap: "wrap" }}>
                         {t.estado === "armada" && <button onClick={() => despacharTanda(t)} style={{ fontSize: 12, fontWeight: 700, padding: "6px 14px", borderRadius: 6, border: "none", cursor: "pointer", background: "#fff", color: "#7c3aed" }}>🛵 Despachar</button>}
                         {t.estado === "en_reparto" && <button onClick={() => entregarTanda(t)} style={{ fontSize: 12, fontWeight: 700, padding: "6px 14px", borderRadius: 6, border: "none", cursor: "pointer", background: "#fff", color: "#1e7e34" }}>✅ Marcar entregada</button>}
+                        <button data-testid="tanda-imprimir" onClick={() => imprimirComandasTanda(t, pedidosDeTanda)} disabled={imprimibles === 0}
+                          title={imprimibles === 0 ? "No hay pedidos para imprimir" : `${imprimibles * COPIAS_COMANDA_TANDA} comandas (${COPIAS_COMANDA_TANDA} por pedido)`}
+                          style={{ fontSize: 12, fontWeight: 700, padding: "6px 14px", borderRadius: 6, border: "none", cursor: imprimibles === 0 ? "not-allowed" : "pointer", background: "#fff", color: "#7c3aed", opacity: imprimibles === 0 ? 0.5 : 1 }}>🖨️ Imprimir</button>
                         <button onClick={() => deshacerTanda(t)} style={{ fontSize: 12, fontWeight: 600, padding: "6px 14px", borderRadius: 6, border: "1px solid rgba(255,255,255,0.6)", cursor: "pointer", background: "transparent", color: "#fff" }}>↩️ Deshacer</button>
                       </div>
                     </div>

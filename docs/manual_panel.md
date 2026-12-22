@@ -138,6 +138,7 @@ Despachar y cerrar la tanda: ☰ → "🚚 Tandas activas" (o el botón "🚚 Ta
 - "🛵 Despachar": la tanda pasa a "En reparto" y TODOS sus pedidos pasan a "En camino" con el repartidor de la tanda.
 - "✅ Marcar entregada": todos sus pedidos pasan a "Entregado".
 - "↩️ Deshacer": deshace la tanda; los pedidos quedan sueltos y conservan su estado.
+- "🖨️ Imprimir" (tanda "Armada" o "En reparto"): imprime la comanda de todos los pedidos de la tanda, 2 copias de cada una, seguidas (pedido 1, pedido 1, pedido 2, pedido 2…) en el orden en que se ven en la tanda, con corte de papel entre cada una. Antes pregunta "¿Imprimir N comandas (2 por pedido) de la Tanda #X?". No imprime los pedidos "Entregado" ni "Anulado" de la tanda (si no queda ninguno, el botón aparece apagado). Es la misma comanda que "🖨️ Imprimir comanda", por la misma impresora; si QZ Tray no está conectado se abre la ventana de impresión del navegador, igual que con el lote de comandas. A cada pedido le suma 1 al contador de comandas impresas (uno por pedido, no por copia), igual que el lote.
 - "✕ Quitar de la tanda": saca un pedido.
 - A una tanda ya despachada no se le pueden agregar pedidos ("La tanda ya fue despachada; no se le pueden agregar pedidos.").
 
