@@ -8,6 +8,7 @@ import { Fragment, useState, useEffect, useRef, useMemo, useSyncExternalStore } 
     import { getUsuarioGuardado, validarSesion, cerrarSesion, ROL_LABELS, guardarVistaActual, tomarVistaPrevia } from "./auth-utils";
     import { normalizarProducto, esExcluidoProduccion, esBasuraVenta, claveProducto, SUFIJOS_TAMANO, calcularEnvioTN, tabReglaLocalTN } from "../productos-normalizacion.js";
     import { linkWhatsAppAR } from "../Routes/telefonoAR.js";   // link wa.me con la misma normalización de teléfonos que el backend
+    import { ticketTransitoESCPOS, ticketsTransitoHTML } from "./ticket-transito.js";   // tickets de "Repartidores en tránsito" (mismo QZ/fallback que las comandas)
     import { ZONAS_ENVIO, renglonesDeCarrito, reconstruirRenglones, resumenRenglones, sanitizarRenglones } from "../facturacion-renglones.js";   // renglones con precio del pedido (alta, edición y facturación), compartidos con el backend
 
     const API = import.meta.env.VITE_API_URL || "https://piccadely-panel-production.up.railway.app";
@@ -12506,6 +12507,31 @@ exportarPDF(`pedidos_${tabFin}_${tagFin}.pdf`, tabFin === "entregados" ? "Pedido
         const ROJO = "#c0392b";
         const tituloTanda = (t) => t.sinTanda ? "Sin tanda" : (t.nombre || `Tanda #${t.id}`);
         const subtituloGrupo = (t) => tituloTanda(t) + (!t.sinTanda && horaArmada(t.createdAt) ? ` · Armada ${horaArmada(t.createdAt)}` : "");
+        // Impresión: lo que está en pantalla ahora (mismas tarjetas, grupos, orden y criterio de efectivo), sin
+        // pedir nada al server. Mismo camino que las comandas: QZ Tray (impresora y ancho de siempre) y, si QZ no
+        // está, la ventana de impresión del navegador (con el mismo aviso si el navegador bloquea la ventana).
+        const imprimirTransito = async (lista) => {
+          if (!lista.length) return;
+          const opts = {
+            local: transitoLocal,
+            fechaHora: new Intl.DateTimeFormat("es-AR", { timeZone: "America/Argentina/Buenos_Aires", day: "2-digit", month: "2-digit", year: "numeric", hour: "2-digit", minute: "2-digit", hour12: false }).format(new Date()).replace(",", ""),
+            esEfectivo,
+            tituloGrupo: subtituloGrupo,
+          };
+          // Cada ticket termina con su corte de papel, así que concatenados salen uno atrás del otro con corte.
+          const data = lista.map(r => ticketTransitoESCPOS(r, opts)).join("");
+          const fallback = () => {
+            const ventana = window.open("", "_blank", "width=400,height=600");
+            if (!ventana) { alert("El navegador bloqueó la ventana de impresión. Habilitá las ventanas emergentes (pop-ups) para este sitio y reintentá."); return; }
+            ventana.document.write(ticketsTransitoHTML(lista, opts));
+            ventana.document.close();
+          };
+          await imprimirRawQZ(data, fallback);
+        };
+        const imprimirTodos = () => {
+          if (!window.confirm(`¿Imprimir ${tarjetas.length} ticket${tarjetas.length !== 1 ? "s" : ""} (uno por repartidor)?`)) return;
+          imprimirTransito(tarjetas);   // "Sin asignar" solo existe como tarjeta si tiene pedidos
+        };
         const Stat = ({ valor, etiqueta, testid }) => (
           <div data-testid={testid} style={{ background: "#fff", border: "1px solid #eee", borderRadius: 14, padding: "14px 22px", minWidth: 180 }}>
             <div style={{ fontSize: 44, fontWeight: 800, color: "#222", lineHeight: 1.1 }}>{valor}</div>
@@ -12520,6 +12546,11 @@ exportarPDF(`pedidos_${tabFin}_${tagFin}.pdf`, tabFin === "entregados" ? "Pedido
                 <button style={s.btnVolver} onClick={() => setVista("panel")}>← Volver</button>
                 <h2 style={{ fontSize: 30, fontWeight: 800, color: NARANJA, margin: 0 }}>🛵 Repartidores en tránsito</h2>
                 <div style={{ display: "flex", gap: 8, marginLeft: "auto" }}>
+                  <button data-testid="transito-imprimir-todos" onClick={imprimirTodos} disabled={tarjetas.length === 0}
+                    title={tarjetas.length === 0 ? "No hay repartidores en tránsito" : "Un ticket por repartidor, con corte de papel entre cada uno"}
+                    style={{ fontSize: 16, fontWeight: 700, padding: "8px 18px", borderRadius: 8, border: "1px solid #333", background: "#fff", color: "#333", cursor: tarjetas.length === 0 ? "not-allowed" : "pointer", opacity: tarjetas.length === 0 ? 0.5 : 1, marginRight: 8 }}>
+                    🖨️ Imprimir todos
+                  </button>
                   {["A. Thomas", "French"].map(loc => (
                     <button key={loc} onClick={() => setTransitoLocal(loc)}
                       style={{ fontSize: 16, fontWeight: 700, padding: "8px 18px", borderRadius: 8, border: "1px solid", cursor: "pointer", borderColor: transitoLocal === loc ? "#333" : "#ddd", background: transitoLocal === loc ? "#333" : "#fff", color: transitoLocal === loc ? "#fff" : "#555" }}>
@@ -12551,6 +12582,7 @@ exportarPDF(`pedidos_${tabFin}_${tagFin}.pdf`, tabFin === "entregados" ? "Pedido
                             <div data-testid="transito-total" style={{ fontSize: 60, fontWeight: 800, color: NARANJA, lineHeight: 1 }}>{r.total}</div>
                             <div style={{ fontSize: 14, color: "#888" }}>{r.total === 1 ? "pedido" : "pedidos"}</div>
                             {r.efectivo > 0 && <div data-testid="transito-efectivo" style={{ fontSize: 17, fontWeight: 800, color: ROJO, marginTop: 4 }}>💵 {r.efectivo} en efectivo</div>}
+                            <button data-testid="transito-imprimir" style={{ ...s.btnImprimir, marginTop: 8 }} onClick={() => imprimirTransito([r])}>🖨️ Imprimir</button>
                           </div>
                         </div>
                         {r.tandas.map(t => (

@@ -141,14 +141,17 @@ Despachar y cerrar la tanda: ☰ → "🚚 Tandas activas" (o el botón "🚚 Ta
 - "✕ Quitar de la tanda": saca un pedido.
 - A una tanda ya despachada no se le pueden agregar pedidos ("La tanda ya fue despachada; no se le pueden agregar pedidos.").
 
-Repartidores en tránsito: ☰ → "🛵 Repartidores en tránsito" (todos menos comercial; los mismos que ven "🚚 Tandas activas"). Pantalla solo de lectura, en letra grande, pensada para dejar abierta en un monitor. Elegí el local con "A. Thomas" / "French".
+Repartidores en tránsito: ☰ → "🛵 Repartidores en tránsito" (todos menos comercial; los mismos que ven "🚚 Tandas activas"). Pantalla de consulta (no cambia pedidos), en letra grande, pensada para dejar abierta en un monitor. Elegí el local con "A. Thomas" / "French".
 - Arriba, tres números: repartidores en la calle (sin contar "Sin asignar"), pedidos en camino (todos, también los sin asignar) y el local.
 - Muestra TODOS los pedidos en estado "En camino" del local, estén o no en una tanda. Una tarjeta por repartidor: el repartidor del pedido o, si el pedido no tiene uno y está en una tanda, el de la tanda. Los pedidos "En camino" sin repartidor van en la tarjeta "Sin asignar", al final.
 - En el encabezado de la tarjeta: nombre del repartidor y, grande, la cantidad de pedidos. Adentro, los pedidos agrupados por tanda (nombre de la tanda o "Tanda #N" y "Armada HH:MM", la hora en que se ARMÓ la tanda, no la de salida) y los que no están en ninguna tanda en "Sin tanda". Si hay un solo grupo, va en el encabezado.
 - Una fila por pedido: número y dirección, con el barrio abajo. Si la dirección o el barrio se corrigieron en el pedido, se ve la corrección.
 - "EN EFECTIVO" (rojo, al lado del número): el pedido está marcado para COBRAR y su medio de pago es "Efectivo" o "Pedidos Ya Efectivo" (el medio de pago corregido en el pedido, si se cambió). Debajo del contador de la tarjeta, en rojo, "💵 N en efectivo" si el repartidor tiene alguno. Un pedido en efectivo que ya figura como cobrado (sin "COBRAR") no lleva la etiqueta.
 - Los pedidos que pasan a "Entregado" (o a otro estado) salen de la pantalla y bajan los contadores. Si no queda nadie en la calle dice "No hay repartidores en tránsito".
-- No tiene botones: para despachar o entregar usá "🚚 Tandas activas".
+- "🖨️ Imprimir" (en cada tarjeta): imprime el ticket de ese repartidor. "🖨️ Imprimir todos" (arriba): un ticket por repartidor, uno atrás del otro con corte de papel; incluye "Sin asignar" solo cuando esa tarjeta aparece (es decir, si tiene pedidos). Pide confirmación antes de imprimir.
+- El ticket lleva: nombre del repartidor (grande), cantidad de pedidos, local y fecha y hora de impresión; después los pedidos con los mismos grupos y el mismo orden que en pantalla (nombre de la tanda como separador): número en negrita, dirección (si es larga sigue en el renglón de abajo) y barrio. Los pedidos en efectivo llevan "EN EFECTIVO" en negrita y, al final, "Pedidos en efectivo: N". No lleva montos, cliente ni teléfono.
+- Imprime lo que se ve en pantalla en ese momento (si hubo cambios desde otra compu, recargá con F5 antes). Usa la misma impresora térmica que las comandas; si QZ Tray no está conectado, se abre la ventana de impresión del navegador, igual que con las comandas. Imprimir no cambia nada del pedido.
+- Para despachar o entregar usá "🚚 Tandas activas".
 - Se actualiza sola con los despachos y entregas que se hagan en el panel de ESA misma compu. Lo que se cambie desde otra compu o celular se ve al recargar la página (F5).
 
 ### 2.9 Comandas
