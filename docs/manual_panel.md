@@ -158,6 +158,7 @@ Repartidores en tránsito: ☰ → "🛵 Repartidores en tránsito" (todos menos
 ### 2.9 Comandas
 - Individual: tarjeta del pedido → "🖨️ Imprimir comanda". El círculo naranja dice cuántas veces se imprimió. No cambia el estado.
 - En lote: "🖨️ IMPRIMIR COMANDAS" en la barra de la lista. Imprime los pedidos de HOY del local de la pestaña (retiro y delivery de ese local) cuya comanda nunca se imprimió. Pide "¿Imprimir N comanda(s)?". Si está gris es porque no hay pendientes de hoy (los pedidos sin fecha no entran).
+- Por grupo de fecha y franja: "🖨️ Imprimir" en el encabezado verde de cada grupo (a la derecha, antes de "N pedidos"). Imprime una comanda por cada pedido de ese grupo, en el mismo orden de la lista, todas seguidas. Sirve para cualquier fecha (no solo hoy) y respeta los filtros de fecha y zona: imprime lo que se ve en ese grupo. Incluye los que ya tenían la comanda impresa (es el juego completo para cocina); no incluye Entregados ni Anulados. Pide "¿Imprimir N comandas de Miércoles 23/12 · 09:00 – 13:00?". Suma 1 al contador de comandas de cada pedido. Lo ven los mismos que "🖨️ IMPRIMIR COMANDAS".
 - Imprime directo en la térmica si la PC tiene QZ Tray abierto. Si no, abre una ventana del navegador para imprimir; si sale "El navegador bloqueó la ventana de impresión…", habilitá las ventanas emergentes (pop-ups) para el panel.
 - La comanda dice "** COBRAR EN ENTREGA **" si el pedido tiene marcado cobrar.
 

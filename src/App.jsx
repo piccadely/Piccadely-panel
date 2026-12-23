@@ -10935,8 +10935,37 @@ const estaVencido = horaInicio && ahora >= horaInicio && fechaPedido === HOY && 
         if (lote.length === 0) return;
         const total = lote.length * COPIAS_COMANDA_TANDA;
         if (!window.confirm(`¿Imprimir ${total} comanda${total !== 1 ? "s" : ""} (${COPIAS_COMANDA_TANDA} por pedido) de la Tanda #${t.id}?`)) return;
+        await imprimirJuegoComandas(lote, COPIAS_COMANDA_TANDA);
+      }
+
+      // ─── IMPRIMIR COMANDAS DE UN GRUPO fecha + franja (encabezado del grupo en pedidos activos) ───
+      // Una comanda por pedido, en el orden de pantalla (el del grupo ya filtrado por fecha/zona/tab).
+      // Incluye los que ya tenían la comanda impresa: es el juego completo para cocina.
+      async function imprimirComandasGrupo(key, grupo) {
+        const lote = grupo.filter(p => {
+          const est = pedidosLocales[p.id]?.estado || p.estado;
+          return est !== "Anulado" && est !== "Entregado";
+        });
+        if (lote.length === 0) return;
+        const [fecha, franja] = key.split("|");
+        let fechaTxt = "Sin fecha";
+        if (fecha !== "sin-fecha") {
+          const dia = new Date(fecha + "T12:00:00").toLocaleDateString("es-AR", { weekday: "long" });
+          const [, mes, d] = fecha.split("-");
+          fechaTxt = `${dia.charAt(0).toUpperCase()}${dia.slice(1)} ${d}/${mes}`;
+        }
+        if (!window.confirm(`¿Imprimir ${lote.length} comanda${lote.length !== 1 ? "s" : ""} de ${fechaTxt} · ${franja}?`)) return;
+        await imprimirJuegoComandas(lote, 1);
+      }
+
+      // Juego de comandas en una sola tirada (tanda y grupo fecha + franja).
+      // Mismo camino que el lote: cada ticket es comandaLineasESCPOS (la comanda individual, con su corte de papel),
+      // todo junto por imprimirRawQZ; sin QZ, el mismo documento HTML del lote (una comanda por página).
+      // Las copias se repiten desde afuera: pedido 1, pedido 1, pedido 2, pedido 2… en el orden recibido.
+      // comandas_impresas: igual que el lote, +1 por PEDIDO (una llamada a /imprimir por pedido, no por copia).
+      async function imprimirJuegoComandas(lote, copias) {
         // Mismos datos que la comanda individual de cada pedido.
-        const datos = lote.flatMap(p => Array.from({ length: COPIAS_COMANDA_TANDA }, () => ({
+        const datos = lote.flatMap(p => Array.from({ length: copias }, () => ({
           p,
           estadoActual: pedidosLocales[p.id]?.estado || "Por empaquetar",
           repartidorActual: pedidosLocales[p.id]?.repartidor || "Sin asignar",
@@ -13105,12 +13134,20 @@ exportarPDF(`pedidos_${tabFin}_${tagFin}.pdf`, tabFin === "entregados" ? "Pedido
               const grupo = porFranja[key];
               const fechaLabel = fecha !== "sin-fecha" ? new Date(fecha+"T12:00:00").toLocaleDateString("es-AR",{weekday:"long",day:"numeric",month:"long"}) : "Sin fecha";
               const esHoy = fecha === HOY;
+              const imprimiblesGrupo = grupo.filter(p => { const est = pedidosLocales[p.id]?.estado || p.estado; return est !== "Anulado" && est !== "Entregado"; }).length;
               return (
                 <div key={key}>
                   <div style={esHoy ? { ...s.franjaHeader, background: "#499342" } : s.franjaHeader}>
                     <span style={esHoy ? { ...s.franjaFecha, color: "#fff" } : s.franjaFecha}>{fechaLabel}</span>
                     <span style={esHoy ? { ...s.franjaHora, color: "#fff" } : s.franjaHora}>{key.split("|")[1]}</span>
-                    <span style={esHoy ? { ...s.franjaCount, color: "#fff" } : s.franjaCount}>{grupo.length} pedido{grupo.length > 1 ? "s" : ""}</span>
+                    {!soloLecturaPanel && (
+                      <button data-testid="grupo-imprimir" onClick={() => imprimirComandasGrupo(key, grupo)} disabled={imprimiblesGrupo === 0}
+                        title={imprimiblesGrupo === 0 ? "No hay pedidos para imprimir" : `Imprimir ${imprimiblesGrupo} comanda${imprimiblesGrupo !== 1 ? "s" : ""} de este grupo`}
+                        style={{ marginLeft: "auto", fontSize: 11, fontWeight: 600, padding: "3px 10px", borderRadius: 6, border: `1px solid ${esHoy ? "#fff" : "#27500a"}`, background: esHoy ? "#fff" : "transparent", color: "#27500a", cursor: imprimiblesGrupo === 0 ? "not-allowed" : "pointer", opacity: imprimiblesGrupo === 0 ? 0.5 : 1 }}>
+                        🖨️ Imprimir
+                      </button>
+                    )}
+                    <span style={{ ...(esHoy ? { ...s.franjaCount, color: "#fff" } : s.franjaCount), ...(!soloLecturaPanel ? { marginLeft: 0 } : {}) }}>{grupo.length} pedido{grupo.length > 1 ? "s" : ""}</span>
                   </div>
                   {grupo.map(p => renderCardPedidoActivo(p, !!modoTandaLocal))}
                 </div>
