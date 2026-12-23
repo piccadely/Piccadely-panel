@@ -211,14 +211,46 @@ import { Fragment, useState, useEffect, useRef, useMemo, useSyncExternalStore } 
 
     const COPIAS_COMANDA_TANDA = 2;   // copias de cada comanda al tocar "🖨️ Imprimir" en una tanda ("🚚 Tandas activas")
 
+    // ─── Cartel "RETIRA EN SUCURSAL" (comanda de pedidos de retiro) ───
+    // Mismo criterio que las pestañas: p.tabActual = cambio manual de pestaña (tabManual) o, si no hay,
+    // la clasificación automática (clasificarPedido para Tienda Nube; la sección elegida al cargar el manual).
+    // Las comandas de envío no llevan nada (ni un byte distinto).
+    function esRetiroSucursal(p) {
+      return p?.tabActual === "retiro-at" || p?.tabActual === "retiro-fr";
+    }
+    // Rollo de 32 columnas: a doble ancho entran 16 letras, así que va en dos renglones fijos
+    // ("RETIRA EN" = 18 columnas, "SUCURSAL" = 16), centrados, doble ancho + doble alto + negrita (ESC ! 0x38).
+    function cartelRetiroESCPOS() {
+      return [
+        "\x1B\x61\x01",
+        "--------------------------------\n",
+        "\x1B\x21\x38",
+        "RETIRA EN\n",
+        "SUCURSAL\n",
+        "\x1B\x21\x00",
+        "--------------------------------\n",
+      ];
+    }
+    // Versión HTML (respaldo sin QZ, ventana de 80 mm). Va pegada a un elemento existente de la plantilla,
+    // así en las comandas de envío devuelve "" y el HTML queda exactamente igual que antes.
+    function cartelRetiroHTML(p, posicion) {
+      if (!esRetiroSucursal(p)) return "";
+      const cartel = `<div style="border-top:2px solid #000;border-bottom:2px solid #000;padding:4px 0;margin:4px 0;text-align:center;font-size:26px;font-weight:bold;line-height:1.15;white-space:nowrap;">RETIRA EN<br>SUCURSAL</div>`;
+      return posicion === "arriba"
+        ? `${cartel}<div class="centro" style="font-size:12px;margin-bottom:6px;">${localLabel(p.tabActual)}</div>`
+        : cartel;
+    }
+
     // ─── COMANDA: ESC/POS + impresión por QZ Tray ────────────────────────
     // Compartido entre la impresión individual (imprimirComanda) y el lote
     // (imprimirComandasLote). El formato/template y la config de QZ son los
     // mismos; el lote sólo concatena varias comandas (con su corte de papel).
     function comandaLineasESCPOS(p, estadoActual, repartidorActual, cobrar) {
+      const retiro = esRetiroSucursal(p);
       return [
           "\x1B\x40",
           "\x1B\x74\x12",
+          ...(retiro ? [...cartelRetiroESCPOS(), `${localLabel(p.tabActual)}\n`] : []),
           "\x1B\x61\x01",
           "\x1B\x21\x30",
           "PICCADELY\n",
@@ -268,6 +300,7 @@ import { Fragment, useState, useEffect, useRef, useMemo, useSyncExternalStore } 
           "\x1B\x61\x01",
           "Piccadely - juntadely\n",
           "\x1B\x61\x00",
+          ...(retiro ? [...cartelRetiroESCPOS(), "\x1B\x61\x00"] : []),
           "\n\n\n",
           "\x1D\x56\x00",
         ].filter(Boolean);
@@ -10804,7 +10837,7 @@ const estaVencido = horaInicio && ahora >= horaInicio && fechaPedido === HOY && 
           if (!ventana) { alert("El navegador bloqueó la ventana de impresión. Habilitá las ventanas emergentes (pop-ups) para este sitio y reintentá."); return; }
           ventana.document.write(`<!DOCTYPE html><html><head><meta charset="utf-8"><title>Comanda ${p.numero}</title>
             <style>* { margin:0; padding:0; box-sizing:border-box; } body { font-family:'Courier New',monospace; font-size:12px; width:80mm; padding:4mm; color:#000; } .centro { text-align:center; } .titulo { font-size:18px; font-weight:bold; margin-bottom:2px; } .linea { border-top:1px dashed #000; margin:6px 0; } .fila { display:flex; justify-content:space-between; margin:2px 0; } .label { font-weight:bold; font-size:10px; text-transform:uppercase; color:#555; margin-top:6px; margin-bottom:1px; } .valor { font-size:12px; } .total { font-size:15px; font-weight:bold; text-align:right; margin-top:4px; } .cobrar { text-align:center; font-size:16px; font-weight:bold; border:2px solid #000; padding:6px; margin:8px 0; } @media print { body { width:80mm; } @page { margin:0; size:80mm auto; } }</style></head><body>
-            <div class="centro"><div class="titulo">Piccadely</div><div style="font-size:11px;">comanda de pedido</div></div>
+            ${cartelRetiroHTML(p, "arriba")}<div class="centro"><div class="titulo">Piccadely</div><div style="font-size:11px;">comanda de pedido</div></div>
             <div class="linea"></div>
             <div class="fila" style="font-size:15px;"><span><b>${p.numero}</b></span><span>${p.fechaDisplay ? new Date(p.fechaDisplay+"T12:00:00").toLocaleDateString("es-AR",{day:"numeric",month:"long"}) : "-"}</span></div>
             <div class="fila" style="font-size:15px;"><span>${p.franjaDisplay}</span><span>${p.zona || ""}</span></div>
@@ -10831,7 +10864,7 @@ const estaVencido = horaInicio && ahora >= horaInicio && fechaPedido === HOY && 
             <div class="fila"><span class="label">Repartidor</span><span>${repartidorActual}</span></div>
             <div style="text-align:center;font-size:11px;border:1px solid #000;padding:3px;">${estadoActual}</div>
             <div class="linea"></div>
-            <div class="centro" style="font-size:10px;color:#888;">Piccadely - juntadely</div>
+            <div class="centro" style="font-size:10px;color:#888;">Piccadely - juntadely</div>${cartelRetiroHTML(p, "abajo")}
             <script>window.onload=function(){window.print();}<\/script></body></html>`);
           ventana.document.close();
         };
@@ -10871,7 +10904,7 @@ const estaVencido = horaInicio && ahora >= horaInicio && fechaPedido === HOY && 
         // (break-after: page), un único window.print(). Mismo template individual.
         const fallbackLote = () => {
           const bloques = datos.map(({ p, estadoActual, repartidorActual, cobrar }) => `<div class="comanda">
-            <div class="centro"><div class="titulo">Piccadely</div><div style="font-size:11px;">comanda de pedido</div></div>
+            ${cartelRetiroHTML(p, "arriba")}<div class="centro"><div class="titulo">Piccadely</div><div style="font-size:11px;">comanda de pedido</div></div>
             <div class="linea"></div>
             <div class="fila" style="font-size:15px;"><span><b>${p.numero}</b></span><span>${p.fechaDisplay ? new Date(p.fechaDisplay+"T12:00:00").toLocaleDateString("es-AR",{day:"numeric",month:"long"}) : "-"}</span></div>
             <div class="fila" style="font-size:15px;"><span>${p.franjaDisplay}</span><span>${p.zona || ""}</span></div>
@@ -10898,7 +10931,7 @@ const estaVencido = horaInicio && ahora >= horaInicio && fechaPedido === HOY && 
             <div class="fila"><span class="label">Repartidor</span><span>${repartidorActual}</span></div>
             <div style="text-align:center;font-size:11px;border:1px solid #000;padding:3px;">${estadoActual}</div>
             <div class="linea"></div>
-            <div class="centro" style="font-size:10px;color:#888;">Piccadely - juntadely</div>
+            <div class="centro" style="font-size:10px;color:#888;">Piccadely - juntadely</div>${cartelRetiroHTML(p, "abajo")}
           </div>`).join("");
           const ventana = window.open("", "_blank", "width=400,height=600");
           if (!ventana) { alert("El navegador bloqueó la ventana de impresión. Habilitá las ventanas emergentes (pop-ups) para este sitio y reintentá."); return; }
@@ -10975,7 +11008,7 @@ const estaVencido = horaInicio && ahora >= horaInicio && fechaPedido === HOY && 
         // Fallback (sin QZ): mismo template HTML que el lote de comandas, una comanda por página.
         const fallbackTanda = () => {
           const bloques = datos.map(({ p, estadoActual, repartidorActual, cobrar }) => `<div class="comanda">
-            <div class="centro"><div class="titulo">Piccadely</div><div style="font-size:11px;">comanda de pedido</div></div>
+            ${cartelRetiroHTML(p, "arriba")}<div class="centro"><div class="titulo">Piccadely</div><div style="font-size:11px;">comanda de pedido</div></div>
             <div class="linea"></div>
             <div class="fila" style="font-size:15px;"><span><b>${p.numero}</b></span><span>${p.fechaDisplay ? new Date(p.fechaDisplay+"T12:00:00").toLocaleDateString("es-AR",{day:"numeric",month:"long"}) : "-"}</span></div>
             <div class="fila" style="font-size:15px;"><span>${p.franjaDisplay}</span><span>${p.zona || ""}</span></div>
@@ -11002,7 +11035,7 @@ const estaVencido = horaInicio && ahora >= horaInicio && fechaPedido === HOY && 
             <div class="fila"><span class="label">Repartidor</span><span>${repartidorActual}</span></div>
             <div style="text-align:center;font-size:11px;border:1px solid #000;padding:3px;">${estadoActual}</div>
             <div class="linea"></div>
-            <div class="centro" style="font-size:10px;color:#888;">Piccadely - juntadely</div>
+            <div class="centro" style="font-size:10px;color:#888;">Piccadely - juntadely</div>${cartelRetiroHTML(p, "abajo")}
           </div>`).join("");
           const ventana = window.open("", "_blank", "width=400,height=600");
           if (!ventana) { alert("El navegador bloqueó la ventana de impresión. Habilitá las ventanas emergentes (pop-ups) para este sitio y reintentá."); return; }
