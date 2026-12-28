@@ -22,12 +22,12 @@ const SALIDA = path.join(path.dirname(fileURLToPath(import.meta.url)), "..", "da
 // Tabla de envíos (nombre como lo dice la tabla → nombre del departamento en Georef cuando difiere).
 const CABA = { partido: "CABA", costo: 2500, modalidad: "en el día" };
 const COBERTURA = [
-  ["Vicente López", 5000], ["San Isidro", 5000], ["San Martín", 8000, "General San Martín"], ["San Fernando", 8000],
-  ["Malvinas Argentinas", 13000], ["Tigre", 13000], ["Pilar", 25000], ["Escobar", 25000], ["Tres de Febrero", 7500],
-  ["San Miguel", 15000], ["José C. Paz", 15000], ["General Rodríguez", 25000], ["Morón", 12000], ["Hurlingham", 12000],
-  ["Ituzaingó", 17000], ["Moreno", 17000], ["Merlo", 17000], ["La Matanza", 20000], ["Marcos Paz", 25000],
-  ["Avellaneda", 6000], ["Lanús", 6000], ["Lomas de Zamora", 11000], ["Quilmes", 11000], ["Berazategui", 25000],
-  ["Florencio Varela", 25000], ["Presidente Perón", 25000], ["Ezeiza", 25000], ["La Plata", 35000],
+  ["Vicente López", 5000], ["San Isidro", 5000], ["San Martín", 9000, "General San Martín"], ["San Fernando", 9000],
+  ["Malvinas Argentinas", 19000], ["Tigre", 19000], ["Pilar", 32000], ["Escobar", 32000], ["Tres de Febrero", 7500],
+  ["San Miguel", 19000], ["José C. Paz", 19000], ["General Rodríguez", 32000], ["Morón", 20000], ["Hurlingham", 20000],
+  ["Ituzaingó", 25000], ["Moreno", 25000], ["Merlo", 25000], ["La Matanza", 25000], ["Marcos Paz", 32000],
+  ["Avellaneda", 6000], ["Lanús", 6000], ["Lomas de Zamora", 15000], ["Quilmes", 15000], ["Berazategui", 32000],
+  ["Florencio Varela", 32000], ["Presidente Perón", 32000], ["Ezeiza", 32000], ["La Plata", 39000],
 ].map(([partido, costo, georef]) => ({ partido, costo, modalidad: "1 día", georef: georef || partido }));
 
 // Alias comunes que Georef no trae o escribe distinto (se suman a lo de Georef; si el nombre ya existe en

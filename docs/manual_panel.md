@@ -191,7 +191,7 @@ Pestaña "➕ Nuevo pedido" (todos menos solo lectura; el comercial también).
 2. Checkbox "Cobrar en entrega" (se marca solo con Efectivo, Pedidos Ya Efectivo, Mercado Pago, Rappi, MP Delivery y Pedidos Ya; se puede cambiar) y "🏢 Pedido corporativo".
 3. "🛒 Catálogo de productos": buscá en "Buscar producto..." (o filtrá por categoría) y tocá "+ Agregar". Agregar dos veces suma cantidad.
 4. En "🧾 Pedido": ajustá con "−" / "+" / "✕".
-   - "Agregar envío": elegí la zona de envío con su precio (uno solo por pedido).
+   - "Agregar envío": elegí la zona de envío con su precio (uno solo por pedido). Son los costos de reparto programado de la tienda online; cuando cambian, los pedidos ya cargados conservan el envío con el que se crearon (también al facturarlos o en "✏️ Editar productos"). El panel no controla el mínimo de compra de cada zona: revisalo vos.
    - "🏷️ 10% OFF Retiro": descuento del 10% sobre los productos (sin el envío).
    - "+ Producto variable": para algo que no está en el catálogo: "Nombre del producto", "Precio", "Cant" → "+ Agregar variable". Un precio negativo funciona como descuento.
 5. Tocá "✅ Crear pedido" (se habilita con nombre y al menos un producto; mientras guarda dice "Creando pedido…"). Sale "✅ Pedido #A… creado correctamente" y el pedido aparece en la pestaña elegida, con etiqueta "MANUAL". Los pedidos manuales nuevos (también los del importador de Excel) se numeran #A1, #A2…; los cargados antes conservan su número #M… y se abren, cobran y facturan igual.

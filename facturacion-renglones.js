@@ -17,25 +17,31 @@
 // ─────────────────────────────────────────────────────────────────────────
 import { calcularEnvioTN } from "./productos-normalizacion.js";
 
-// Zonas de envío para el alta manual. El ítem que se suma al carrito se llama
-// "Envío {nombre}" (queda excluido de cocina/producción/reporte por esExcluidoProduccion).
+// Zonas de envío para el alta manual (reparto programado, los mismos costos que Tienda Nube). El ítem que se
+// suma al carrito se llama "Envío {nombre}" (queda excluido de cocina/producción/reporte por esExcluidoProduccion):
+// NO cambiar un nombre, los pedidos viejos se reconocen por él.
+// preciosAnteriores = costos que tuvo la zona antes: solo para reconstruir pedidos viejos SIN renglones guardados
+// (facturar / "Editar productos"), que conservan el envío con el que se crearon. Nunca se ofrecen en el alta.
+// Si cambia un costo: actualizar acá (sumar el viejo a preciosAnteriores), data/localidades_cobertura.json,
+// COBERTURA de scripts/generar_localidades.js y la tabla del SYSTEM_BOT (Routes/botWhatsapp.js); la prueba
+// scripts/test-pedido-desde-texto.mjs verifica que coincidan.
 export const ZONAS_ENVIO = [
   { nombre: "CABA", precio: 2500 },
   { nombre: "Olivos · San Isidro", precio: 5000 },
-  { nombre: "San Martín · San Fernando", precio: 8000 },
-  { nombre: "Tigre · Malvinas Argentinas", precio: 13000 },
-  { nombre: "Pilar · Escobar", precio: 25000 },
+  { nombre: "San Martín · San Fernando", precio: 9000, preciosAnteriores: [8000] },
+  { nombre: "Tigre · Malvinas Argentinas", precio: 19000, preciosAnteriores: [13000] },
+  { nombre: "Pilar · Escobar", precio: 32000, preciosAnteriores: [25000] },
   { nombre: "Tres de Febrero", precio: 7500 },
-  { nombre: "San Miguel · José C. Paz", precio: 15000 },
-  { nombre: "General Rodríguez", precio: 25000 },
-  { nombre: "Morón · Hurlingham", precio: 12000 },
-  { nombre: "Ituzaingó · Moreno · Merlo", precio: 17000 },
-  { nombre: "La Matanza", precio: 20000 },
-  { nombre: "Marcos Paz", precio: 25000 },
+  { nombre: "San Miguel · José C. Paz", precio: 19000, preciosAnteriores: [15000] },
+  { nombre: "General Rodríguez", precio: 32000, preciosAnteriores: [25000] },
+  { nombre: "Morón · Hurlingham", precio: 20000, preciosAnteriores: [12000] },
+  { nombre: "Ituzaingó · Moreno · Merlo", precio: 25000, preciosAnteriores: [17000] },
+  { nombre: "La Matanza", precio: 25000, preciosAnteriores: [20000] },
+  { nombre: "Marcos Paz", precio: 32000, preciosAnteriores: [25000] },
   { nombre: "Avellaneda · Lanús", precio: 6000 },
-  { nombre: "Lomas de Zamora · Quilmes", precio: 11000 },
-  { nombre: "Pdte. Perón · Berazategui · Florencio Varela · Ezeiza", precio: 25000 },
-  { nombre: "La Plata", precio: 35000 },
+  { nombre: "Lomas de Zamora · Quilmes", precio: 15000, preciosAnteriores: [11000] },
+  { nombre: "Pdte. Perón · Berazategui · Florencio Varela · Ezeiza", precio: 32000, preciosAnteriores: [25000] },
+  { nombre: "La Plata", precio: 39000, preciosAnteriores: [35000] },
 ];
 
 export const TIPOS_RENGLON = ["producto", "envio", "descuento"];
@@ -140,7 +146,7 @@ function precioReconstruido(nombre, { lineasTN, catalogo }) {
   if (linea && Number(linea.price) > 0) return { precio: Number(linea.price), origen: "tn", codigo: codigoTN(linea.variant_id, linea.sku) };
   if (esNombreEnvio(nombre)) {
     const zona = ZONAS_ENVIO.find((z) => norm(`Envío ${z.nombre}`) === norm(nombre));
-    if (zona) return { precio: zona.precio, origen: "zona" };
+    if (zona) return { precio: zona.precio, origen: "zona", anteriores: zona.preciosAnteriores || [] };
   }
   const prod = catalogo.find((pr) => norm(pr?.name?.es ?? pr?.name) === norm(nombre));
   const v = prod?.variants?.[0];
@@ -157,9 +163,10 @@ export function reconstruirRenglones({ productos, total, lineasTN = [], catalogo
     const nombre = m ? m[1].trim() : item;
     const cantidad = m ? Number(m[2]) : 1;
     if (norm(nombre) === norm(NOMBRE_DESCUENTO_RETIRO)) return { nombre, cantidad, precio: null, tipo: "descuento", origen: "falta", retiro: true };
-    const { precio, origen, codigo } = precioReconstruido(nombre, { lineasTN: Array.isArray(lineasTN) ? lineasTN : [], catalogo: Array.isArray(catalogo) ? catalogo : [] });
+    const { precio, origen, codigo, anteriores } = precioReconstruido(nombre, { lineasTN: Array.isArray(lineasTN) ? lineasTN : [], catalogo: Array.isArray(catalogo) ? catalogo : [] });
     const r = { nombre, cantidad, precio, tipo: esNombreEnvio(nombre) ? "envio" : "producto", origen };
     if (codigo) r.codigo = codigo;
+    if (anteriores?.length) r.anteriores = anteriores;
     return r;
   });
   // El 10% de retiro se calcula como en el alta, si se conocen todos los precios de los productos.
@@ -169,7 +176,18 @@ export function reconstruirRenglones({ productos, total, lineasTN = [], catalogo
     for (const r of renglones) if (r.retiro) { r.precio = -montoDescuentoRetiro(sub); r.origen = "calculado"; }
   }
   for (const r of renglones) delete r.retiro;
-  return conciliar(renglones, total);
+  // Envío por zona: el pedido viejo se cargó con el costo de ese momento. Si con el costo de hoy no cierra
+  // contra el total y con uno anterior sí, se usa el anterior (el pedido conserva el envío con el que se creó).
+  const anteriores = renglones.map((r) => { const a = r.anteriores; delete r.anteriores; return a; });
+  const res = conciliar(renglones, total);
+  if (res.cierra) return res;
+  for (let i = 0; i < renglones.length; i++) {
+    for (const precioViejo of anteriores[i] || []) {
+      const prueba = conciliar(renglones.map((r, j) => (j === i ? { ...r, precio: precioViejo } : r)), total);
+      if (prueba.cierra) return prueba;
+    }
+  }
+  return res;
 }
 
 // Líneas crudas de un pedido de TN, con el envío como ítem "Envío" (misma fórmula que el panel).

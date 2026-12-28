@@ -7,7 +7,7 @@ import {
   catalogoParaTexto, buscarEnCatalogo, resolverProducto, resolverFecha, normalizarHora, zonaDeLocalidad, armarResultado,
   armarConsulta, extraerConModelo, crearLimitador, ESQUEMA, PARTIDO_A_ZONA, MAX_TEXTO, MODELO, NO_DISPONIBLE, OPCIONES_CLIENTE,
 } from "../Routes/pedidoDesdeTexto.js";
-import { ZONAS_ENVIO } from "../facturacion-renglones.js";
+import { ZONAS_ENVIO, reconstruirRenglones } from "../facturacion-renglones.js";
 import fs from "node:fs";
 
 // Muestra del catálogo REAL de Tienda Nube (forma de la API: name.es, variants[].price / promotional_price).
@@ -160,6 +160,53 @@ prueba("tabla partido → zona: todas las zonas existen y el costo de cada parti
   }
 });
 
+// ─── Costos de envío (reparto programado, los de Tienda Nube) ──────────
+// La tabla de costos vigente. Si cambia en TN: cambiar acá y en todos los lugares que nombra ZONAS_ENVIO.
+const COSTOS_VIGENTES = {
+  "CABA": 2500, "Olivos · San Isidro": 5000, "San Martín · San Fernando": 9000, "Tigre · Malvinas Argentinas": 19000,
+  "Pilar · Escobar": 32000, "Tres de Febrero": 7500, "San Miguel · José C. Paz": 19000, "General Rodríguez": 32000,
+  "Morón · Hurlingham": 20000, "Ituzaingó · Moreno · Merlo": 25000, "La Matanza": 25000, "Marcos Paz": 32000,
+  "Avellaneda · Lanús": 6000, "Lomas de Zamora · Quilmes": 15000, "Pdte. Perón · Berazategui · Florencio Varela · Ezeiza": 32000,
+  "La Plata": 39000,
+};
+prueba("ZONAS_ENVIO tiene los costos vigentes, zona por zona", () => {
+  assert.deepEqual(Object.fromEntries(ZONAS_ENVIO.map((z) => [z.nombre, z.precio])), COSTOS_VIGENTES);
+  for (const z of ZONAS_ENVIO) for (const p of z.preciosAnteriores || []) assert.notEqual(p, z.precio, `${z.nombre}: el anterior no puede ser el vigente`);
+});
+prueba("tabla del bot (SYSTEM_BOT) = ZONAS_ENVIO, partido por partido", () => {
+  const src = fs.readFileSync(new URL("../Routes/botWhatsapp.js", import.meta.url), "utf8");
+  const linea = src.split(/\r?\n/).find((l) => l.startsWith("CABA $"));
+  assert.ok(linea, "no encontré la tabla de costos del bot");
+  const pesos = (n) => "$" + n.toLocaleString("es-AR");
+  const enBot = new Map(linea.replace(/\.$/, "").split(" · ").map((t) => { const m = t.match(/^(.+?) (\$[\d.]+) \(/); return [m[1].replace(/ y alrededores$/, ""), m[2]]; }));
+  assert.deepEqual([...enBot.keys()].sort(), Object.keys(PARTIDO_A_ZONA).sort(), "partidos del bot ≠ PARTIDO_A_ZONA");
+  for (const [partido, zona] of Object.entries(PARTIDO_A_ZONA)) assert.equal(enBot.get(partido), pesos(ZONAS_ENVIO.find((z) => z.nombre === zona).precio), `bot: ${partido}`);
+});
+prueba("COBERTURA de scripts/generar_localidades.js = ZONAS_ENVIO", () => {
+  const src = fs.readFileSync(new URL("./generar_localidades.js", import.meta.url), "utf8");
+  const pares = [...src.matchAll(/\["([^"]+)", (\d+)(?:, "[^"]+")?\]/g)].map((m) => [m[1], Number(m[2])]);
+  pares.push(["CABA", Number(src.match(/const CABA = \{ partido: "CABA", costo: (\d+)/)[1])]);
+  assert.deepEqual(pares.map(([p]) => p).sort(), Object.keys(PARTIDO_A_ZONA).sort());
+  for (const [partido, costo] of pares) assert.equal(costo, ZONAS_ENVIO.find((z) => z.nombre === PARTIDO_A_ZONA[partido]).precio, `generador: ${partido}`);
+});
+prueba("pedido viejo sin renglones conserva el envío con el que se creó", () => {
+  // Cargado con el costo anterior (Tigre $13.000): cierra con el anterior, no con el de hoy.
+  const viejo = reconstruirRenglones({ productos: "Amistad Chica x1, Envío Tigre · Malvinas Argentinas x1", total: 63000, catalogo: PRODUCTOS_TN });
+  assert.equal(viejo.cierra, true);
+  assert.equal(viejo.renglones.find((r) => r.tipo === "envio").precio, 13000);
+  // Cargado con el costo de hoy ($19.000): cierra con el de hoy.
+  const nuevo = reconstruirRenglones({ productos: "Amistad Chica x1, Envío Tigre · Malvinas Argentinas x1", total: 69000, catalogo: PRODUCTOS_TN });
+  assert.equal(nuevo.cierra, true);
+  assert.equal(nuevo.renglones.find((r) => r.tipo === "envio").precio, 19000);
+  // Ninguno cierra: queda el de hoy y la diferencia a la vista, como siempre.
+  const raro = reconstruirRenglones({ productos: "Amistad Chica x1, Envío Tigre · Malvinas Argentinas x1", total: 60000, catalogo: PRODUCTOS_TN });
+  assert.equal(raro.cierra, false);
+  assert.equal(raro.renglones.find((r) => r.tipo === "envio").precio, 19000);
+  assert.equal(raro.diferencia, -9000);
+  // Ninguna propiedad interna se filtra a los renglones.
+  for (const r of [...viejo.renglones, ...nuevo.renglones, ...raro.renglones]) assert.equal("anteriores" in r, false);
+});
+
 // ─── Los 7 casos de punta a punta (modelo simulado) ─────────────────────
 prueba("caso 1: el ejemplo (Comilona XL a Gral. Rodríguez)", () => {
   const r = armarResultado(salida({
@@ -176,7 +223,7 @@ prueba("caso 1: el ejemplo (Comilona XL a Gral. Rodríguez)", () => {
   assert.equal(r.campos.zona, "General Rodríguez");
   assert.equal(r.campos.fecha, "2026-12-12");
   assert.equal(r.campos.nota, "Quinta La Culpina");
-  assert.deepEqual(r.envio, { nombre: "General Rodríguez", precio: 25000 });
+  assert.deepEqual(r.envio, { nombre: "General Rodríguez", precio: 32000 });
   assert.equal(r.productos[0].estado, "ok");
   assert.equal(r.productos[0].candidatos[0].precio, 129000);
   assert.deepEqual(r.marcar.sort(), ["entreCalles", "franjaFin", "franjaInicio", "medioPago", "seccion"]);

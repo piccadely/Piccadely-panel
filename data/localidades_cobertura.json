@@ -30,7 +30,7 @@
  "20 de junio": {
   "nombre": "20 de Junio",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -65,7 +65,7 @@
  "abasto": {
   "nombre": "Abasto",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -121,7 +121,7 @@
  "aeropuerto internacional ezeiza": {
   "nombre": "Aeropuerto Internacional Ezeiza",
   "partido": "Ezeiza",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -177,7 +177,7 @@
  "aldo bonzi": {
   "nombre": "Aldo Bonzi",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -254,7 +254,7 @@
  "angel etcheverry": {
   "nombre": "Ángel Etcheverry",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -275,7 +275,7 @@
  "arana": {
   "nombre": "Arana",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -289,7 +289,7 @@
  "area de promocion el triangulo": {
   "nombre": "Área de Promoción El Triángulo",
   "partido": "Malvinas Argentinas",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -373,7 +373,7 @@
  "arturo segui": {
   "nombre": "Arturo Seguí",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -520,7 +520,7 @@
  "banfield": {
   "nombre": "Banfield",
   "partido": "Lomas de Zamora",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -548,7 +548,7 @@
  "barrio america unida": {
   "nombre": "Barrio América Unida",
   "partido": "Presidente Perón",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -576,7 +576,7 @@
  "barrio el carmen oeste": {
   "nombre": "Barrio El Carmen Oeste",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -604,7 +604,7 @@
  "barrio gambier": {
   "nombre": "Barrio Gambier",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -639,7 +639,7 @@
  "barrio las malvinas": {
   "nombre": "Barrio Las Malvinas",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -653,14 +653,14 @@
  "barrio las quintas": {
   "nombre": "Barrio Las Quintas",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "barrio lisandro de la torre y santa marta": {
   "nombre": "Barrio Lisandro de la Torre y Santa Marta",
   "partido": "Marcos Paz",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -681,14 +681,14 @@
  "barrio morabo": {
   "nombre": "Barrio Morabo",
   "partido": "General Rodríguez",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "barrio parque general san martin": {
   "nombre": "Barrio Parque General San Martín",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -709,7 +709,7 @@
  "barrio ruta 24 kilometro 10": {
   "nombre": "Barrio Ruta 24 Kilómetro 10",
   "partido": "General Rodríguez",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -765,7 +765,7 @@
  "belen de escobar": {
   "nombre": "Belén de Escobar",
   "partido": "Escobar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -779,7 +779,7 @@
  "bella vista": {
   "nombre": "Bella Vista",
   "partido": "San Miguel",
-  "costo": 15000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -793,7 +793,7 @@
  "benavidez": {
   "nombre": "Benavídez",
   "partido": "Tigre",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -807,14 +807,14 @@
  "berazategui": {
   "nombre": "Berazategui",
   "partido": "Berazategui",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "berazategui oeste": {
   "nombre": "Berazategui Oeste",
   "partido": "Berazategui",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -842,14 +842,14 @@
  "bernal": {
   "nombre": "Bernal",
   "partido": "Quilmes",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "bernal oeste": {
   "nombre": "Bernal Oeste",
   "partido": "Quilmes",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -863,7 +863,7 @@
  "billinghurst": {
   "nombre": "Billinghurst",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -912,7 +912,7 @@
  "bosques": {
   "nombre": "Bosques",
   "partido": "Florencio Varela",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1017,7 +1017,7 @@
  "campo de mayo": {
   "nombre": "Campo de Mayo",
   "partido": "San Miguel",
-  "costo": 15000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1046,7 +1046,7 @@
   {
    "nombre": "Canning",
    "partido": "Ezeiza",
-   "costo": 25000,
+   "costo": 32000,
    "modalidad": "1 día",
    "cobertura": true
   }
@@ -1152,7 +1152,7 @@
  "carlos spegazzini": {
   "nombre": "Carlos Spegazzini",
   "partido": "Ezeiza",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1166,7 +1166,7 @@
  "carlos tomas sourigues": {
   "nombre": "Carlos Tomás Sourigues",
   "partido": "Berazategui",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1215,7 +1215,7 @@
  "castelar": {
   "nombre": "Castelar",
   "partido": "Morón",
-  "costo": 12000,
+  "costo": 20000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1313,7 +1313,7 @@
  "city bell": {
   "nombre": "City Bell",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1334,14 +1334,14 @@
  "ciudad del libertador general san martin": {
   "nombre": "Ciudad del Libertador General San Martín",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "ciudad evita": {
   "nombre": "Ciudad Evita",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1355,7 +1355,7 @@
  "ciudad jardin el libertador": {
   "nombre": "Ciudad Jardín El Libertador",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1586,7 +1586,7 @@
  "country club bosque real": {
   "nombre": "Country Club Bosque Real",
   "partido": "General Rodríguez",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1614,7 +1614,7 @@
  "cuartel v": {
   "nombre": "Cuartel V",
   "partido": "Moreno",
-  "costo": 17000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1699,14 +1699,14 @@
   {
    "nombre": "Del Viso",
    "partido": "José C. Paz",
-   "costo": 15000,
+   "costo": 19000,
    "modalidad": "1 día",
    "cobertura": true
   },
   {
    "nombre": "Del Viso",
    "partido": "Pilar",
-   "costo": 25000,
+   "costo": 32000,
    "modalidad": "1 día",
    "cobertura": true
   }
@@ -1721,14 +1721,14 @@
  "derqui": {
   "nombre": "Derqui",
   "partido": "Pilar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "dique lujan": {
   "nombre": "Dique Luján",
   "partido": "Tigre",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1763,7 +1763,7 @@
  "don bosco": {
   "nombre": "Don Bosco",
   "partido": "Quilmes",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1777,21 +1777,21 @@
  "don torcuato": {
   "nombre": "Don Torcuato",
   "partido": "Tigre",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "don torcuato este": {
   "nombre": "Don Torcuato Este",
   "partido": "Tigre",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "don torcuato oeste": {
   "nombre": "Don Torcuato Oeste",
   "partido": "Tigre",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1826,7 +1826,7 @@
  "el cazador": {
   "nombre": "El Cazador",
   "partido": "Escobar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1869,7 +1869,7 @@
   {
    "nombre": "El Palomar",
    "partido": "Morón",
-   "costo": 12000,
+   "costo": 20000,
    "modalidad": "1 día",
    "cobertura": true
   },
@@ -1891,7 +1891,7 @@
  "el pato": {
   "nombre": "El Pato",
   "partido": "Berazategui",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1919,14 +1919,14 @@
  "el retiro": {
   "nombre": "El Retiro",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "el talar": {
   "nombre": "El Talar",
   "partido": "Tigre",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -1947,7 +1947,7 @@
  "el tropezon": {
   "nombre": "El Tropezón",
   "partido": "Florencio Varela",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2003,7 +2003,7 @@
  "escobar": {
   "nombre": "Escobar",
   "partido": "Escobar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2054,7 +2054,7 @@
  "estanislao severo zeballos": {
   "nombre": "Estanislao Severo Zeballos",
   "partido": "Florencio Varela",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2089,21 +2089,21 @@
  "ezeiza": {
   "nombre": "Ezeiza",
   "partido": "Ezeiza",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "ezpeleta": {
   "nombre": "Ezpeleta",
   "partido": "Quilmes",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "ezpeleta oeste": {
   "nombre": "Ezpeleta Oeste",
   "partido": "Quilmes",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2117,7 +2117,7 @@
  "fatima": {
   "nombre": "Fátima",
   "partido": "Pilar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2138,7 +2138,7 @@
  "florencio varela": {
   "nombre": "Florencio Varela",
   "partido": "Florencio Varela",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2208,7 +2208,7 @@
  "francisco alvarez": {
   "nombre": "Francisco Álvarez",
   "partido": "Moreno",
-  "costo": 17000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2250,7 +2250,7 @@
  "garin": {
   "nombre": "Garín",
   "partido": "Escobar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2362,7 +2362,7 @@
  "general pacheco": {
   "nombre": "General Pacheco",
   "partido": "Tigre",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2404,7 +2404,7 @@
  "general rodriguez": {
   "nombre": "General Rodríguez",
   "partido": "General Rodríguez",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2418,7 +2418,7 @@
  "general san martin": {
   "nombre": "General San Martín",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2483,7 +2483,7 @@
  "gobernador julio a costa": {
   "nombre": "Gobernador Julio A. Costa",
   "partido": "Florencio Varela",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2511,14 +2511,14 @@
  "gonnet": {
   "nombre": "Gonnet",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "gonzalez catan": {
   "nombre": "González Catán",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2560,14 +2560,14 @@
  "grand bourg": {
   "nombre": "Grand Bourg",
   "partido": "Malvinas Argentinas",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "gregorio de laferrere": {
   "nombre": "Gregorio de Laferrere",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2588,7 +2588,7 @@
  "guernica": {
   "nombre": "Guernica",
   "partido": "Presidente Perón",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2602,14 +2602,14 @@
  "guillermo enrique hudson": {
   "nombre": "Guillermo Enrique Hudson",
   "partido": "Berazategui",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "haedo": {
   "nombre": "Haedo",
   "partido": "Morón",
-  "costo": 12000,
+  "costo": 20000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2672,7 +2672,7 @@
  "hurlingham": {
   "nombre": "Hurlingham",
   "partido": "Hurlingham",
-  "costo": 12000,
+  "costo": 20000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2693,28 +2693,28 @@
  "ingeniero adolfo sourdeaux": {
   "nombre": "Ingeniero Adolfo Sourdeaux",
   "partido": "Malvinas Argentinas",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "ingeniero juan allan": {
   "nombre": "Ingeniero Juan Allan",
   "partido": "Florencio Varela",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "ingeniero maschwitz": {
   "nombre": "Ingeniero Maschwitz",
   "partido": "Escobar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "ingeniero pablo nogues": {
   "nombre": "Ingeniero Pablo Nogués",
   "partido": "Malvinas Argentinas",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2756,7 +2756,7 @@
  "isidro casanova": {
   "nombre": "Isidro Casanova",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2770,21 +2770,21 @@
  "ituzaingo": {
   "nombre": "Ituzaingó",
   "partido": "Ituzaingó",
-  "costo": 17000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "ituzaingo centro": {
   "nombre": "Ituzaingó Centro",
   "partido": "Ituzaingó",
-  "costo": 17000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "ituzaingo sur": {
   "nombre": "Ituzaingó Sur",
   "partido": "Ituzaingó",
-  "costo": 17000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2798,7 +2798,7 @@
  "joaquin gorina": {
   "nombre": "Joaquín Gorina",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2819,14 +2819,14 @@
  "jose c paz": {
   "nombre": "José C. Paz",
   "partido": "José C. Paz",
-  "costo": 15000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "jose hernandez": {
   "nombre": "José Hernández",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2847,14 +2847,14 @@
  "jose leon suarez": {
   "nombre": "Jose Leon Suarez",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "jose maria ezeiza": {
   "nombre": "José María Ezeiza",
   "partido": "Ezeiza",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2868,7 +2868,7 @@
  "jose melchor romero": {
   "nombre": "José Melchor Romero",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -2938,7 +2938,7 @@
  "juan maria gutierrez": {
   "nombre": "Juan María Gutiérrez",
   "partido": "Berazategui",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3001,7 +3001,7 @@
  "la capilla": {
   "nombre": "La Capilla",
   "partido": "Florencio Varela",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3043,7 +3043,7 @@
  "la cumbre": {
   "nombre": "La Cumbre",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3092,7 +3092,7 @@
  "la lonja": {
   "nombre": "La Lonja",
   "partido": "Pilar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3113,7 +3113,7 @@
  "la matanza": {
   "nombre": "La Matanza",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3127,14 +3127,14 @@
  "la plata": {
   "nombre": "La Plata",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "la reja": {
   "nombre": "La Reja",
   "partido": "Moreno",
-  "costo": 17000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3155,7 +3155,7 @@
  "la tablada": {
   "nombre": "La Tablada",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3169,7 +3169,7 @@
  "la union": {
   "nombre": "La Unión",
   "partido": "Ezeiza",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3330,7 +3330,7 @@
  "libertad": {
   "nombre": "Libertad",
   "partido": "Merlo",
-  "costo": 17000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3372,14 +3372,14 @@
  "lisandro olmos": {
   "nombre": "Lisandro Olmos",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "llavallol": {
   "nombre": "Llavallol",
   "partido": "Lomas de Zamora",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3408,7 +3408,7 @@
   {
    "nombre": "Loma Verde",
    "partido": "Escobar",
-   "costo": 25000,
+   "costo": 32000,
    "modalidad": "1 día",
    "cobertura": true
   },
@@ -3423,7 +3423,7 @@
  "lomas": {
   "nombre": "Lomas",
   "partido": "Lomas de Zamora",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3437,14 +3437,14 @@
  "lomas de zamora": {
   "nombre": "Lomas de Zamora",
   "partido": "Lomas de Zamora",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "lomas del mirador": {
   "nombre": "Lomas del Mirador",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3479,7 +3479,7 @@
  "los cachorros": {
   "nombre": "Los Cachorros",
   "partido": "Pilar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3493,7 +3493,7 @@
  "los hornos": {
   "nombre": "Los Hornos",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3521,7 +3521,7 @@
  "los polvorines": {
   "nombre": "Los Polvorines",
   "partido": "Malvinas Argentinas",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3591,7 +3591,7 @@
  "malvinas argentinas": {
   "nombre": "Malvinas Argentinas",
   "partido": "Malvinas Argentinas",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3599,7 +3599,7 @@
   {
    "nombre": "Manuel B. Gonnet",
    "partido": "La Plata",
-   "costo": 35000,
+   "costo": 39000,
    "modalidad": "1 día",
    "cobertura": true
   },
@@ -3628,28 +3628,28 @@
  "manzanares": {
   "nombre": "Manzanares",
   "partido": "Pilar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "manzone": {
   "nombre": "Manzone",
   "partido": "Pilar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "maquinista f savio este": {
   "nombre": "Maquinista F. Savio Este",
   "partido": "Escobar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "maquinista f savio oeste": {
   "nombre": "Maquinista F. Savio Oeste",
   "partido": "Pilar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3733,7 +3733,7 @@
  "marcos paz": {
   "nombre": "Marcos Paz",
   "partido": "Marcos Paz",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3747,7 +3747,7 @@
  "mariano acosta": {
   "nombre": "Mariano Acosta",
   "partido": "Merlo",
-  "costo": 17000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3789,7 +3789,7 @@
  "maschwitz": {
   "nombre": "Maschwitz",
   "partido": "Escobar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3810,7 +3810,7 @@
  "matheu": {
   "nombre": "Matheu",
   "partido": "Escobar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3875,7 +3875,7 @@
  "merlo": {
   "nombre": "Merlo",
   "partido": "Merlo",
-  "costo": 17000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -3980,21 +3980,21 @@
  "moreno": {
   "nombre": "Moreno",
   "partido": "Moreno",
-  "costo": 17000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "moron": {
   "nombre": "Morón",
   "partido": "Morón",
-  "costo": 12000,
+  "costo": 20000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "muniz": {
   "nombre": "Muñiz",
   "partido": "San Miguel",
-  "costo": 15000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4050,7 +4050,7 @@
  "nordelta": {
   "nombre": "Nordelta",
   "partido": "Tigre",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4183,7 +4183,7 @@
  "pacheco": {
   "nombre": "Pacheco",
   "partido": "Tigre",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4205,7 +4205,7 @@
   {
    "nombre": "Palomar",
    "partido": "Morón",
-   "costo": 12000,
+   "costo": 20000,
    "modalidad": "1 día",
    "cobertura": true
   }
@@ -4276,7 +4276,7 @@
  "paso del rey": {
   "nombre": "Paso del Rey",
   "partido": "Moreno",
-  "costo": 17000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4360,7 +4360,7 @@
  "pereyra": {
   "nombre": "Pereyra",
   "partido": "Berazategui",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4416,7 +4416,7 @@
  "pilar": {
   "nombre": "Pilar",
   "partido": "Pilar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4465,7 +4465,7 @@
  "platanos": {
   "nombre": "Plátanos",
   "partido": "Berazategui",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4500,7 +4500,7 @@
  "pontevedra": {
   "nombre": "Pontevedra",
   "partido": "Merlo",
-  "costo": 17000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4514,14 +4514,14 @@
  "presidente derqui": {
   "nombre": "Presidente Derqui",
   "partido": "Pilar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "presidente peron": {
   "nombre": "Presidente Perón",
   "partido": "Presidente Perón",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4612,14 +4612,14 @@
  "quilmes": {
   "nombre": "Quilmes",
   "partido": "Quilmes",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "quilmes oeste": {
   "nombre": "Quilmes Oeste",
   "partido": "Quilmes",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4633,7 +4633,7 @@
  "rafael castillo": {
   "nombre": "Rafael Castillo",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4668,14 +4668,14 @@
  "ramos": {
   "nombre": "Ramos",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "ramos mejia": {
   "nombre": "Ramos Mejía",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4703,7 +4703,7 @@
  "ranelagh": {
   "nombre": "Ranelagh",
   "partido": "Berazategui",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4775,21 +4775,21 @@
  "ricardo rojas": {
   "nombre": "Ricardo Rojas",
   "partido": "Tigre",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "rincon de milberg": {
   "nombre": "Rincón de Milberg",
   "partido": "Tigre",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "ringuelet": {
   "nombre": "Ringuelet",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4824,7 +4824,7 @@
  "roberto de vicenzo": {
   "nombre": "Roberto de Vicenzo",
   "partido": "Pilar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4866,7 +4866,7 @@
  "rufino de elizalde": {
   "nombre": "Rufino de Elizalde",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4952,7 +4952,7 @@
  "san andres": {
   "nombre": "San Andres",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -4973,7 +4973,7 @@
  "san antonio de padua": {
   "nombre": "San Antonio de Padua",
   "partido": "Merlo",
-  "costo": 17000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5045,7 +5045,7 @@
  "san fernando": {
   "nombre": "San Fernando",
   "partido": "San Fernando",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5067,7 +5067,7 @@
   {
    "nombre": "San Francisco Solano",
    "partido": "Quilmes",
-   "costo": 11000,
+   "costo": 15000,
    "modalidad": "1 día",
    "cobertura": true
   }
@@ -5105,21 +5105,21 @@
  "san juan bautista": {
   "nombre": "San Juan Bautista",
   "partido": "Florencio Varela",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "san justo": {
   "nombre": "San Justo",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "san justo la matanza": {
   "nombre": "San Justo La Matanza",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5133,7 +5133,7 @@
  "san martin": {
   "nombre": "San Martín",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5154,7 +5154,7 @@
  "san miguel": {
   "nombre": "San Miguel",
   "partido": "San Miguel",
-  "costo": 15000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5296,7 +5296,7 @@
  "santa teresa": {
   "nombre": "Santa Teresa",
   "partido": "Pilar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5429,7 +5429,7 @@
  "tablada": {
   "nombre": "Tablada",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5457,7 +5457,7 @@
  "tapiales": {
   "nombre": "Tapiales",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5471,7 +5471,7 @@
  "temperley": {
   "nombre": "Temperley",
   "partido": "Lomas de Zamora",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5485,7 +5485,7 @@
  "tigre": {
   "nombre": "Tigre",
   "partido": "Tigre",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5506,7 +5506,7 @@
  "tolosa": {
   "nombre": "Tolosa",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5535,21 +5535,21 @@
   {
    "nombre": "Tortuguitas",
    "partido": "José C. Paz",
-   "costo": 15000,
+   "costo": 19000,
    "modalidad": "1 día",
    "cobertura": true
   },
   {
    "nombre": "Tortuguitas",
    "partido": "Malvinas Argentinas",
-   "costo": 13000,
+   "costo": 19000,
    "modalidad": "1 día",
    "cobertura": true
   },
   {
    "nombre": "Tortuguitas",
    "partido": "Pilar",
-   "costo": 25000,
+   "costo": 32000,
    "modalidad": "1 día",
    "cobertura": true
   }
@@ -5557,7 +5557,7 @@
  "transradio": {
   "nombre": "Transradio",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5613,7 +5613,7 @@
  "tristan suarez": {
   "nombre": "Tristán Suárez",
   "partido": "Ezeiza",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5627,7 +5627,7 @@
  "troncos del talar": {
   "nombre": "Troncos del Talar",
   "partido": "Tigre",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5641,14 +5641,14 @@
  "trujui": {
   "nombre": "Trujui",
   "partido": "Moreno",
-  "costo": 17000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "turdera": {
   "nombre": "Turdera",
   "partido": "Lomas de Zamora",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5676,14 +5676,14 @@
  "va maria irene de los remedios escalada": {
   "nombre": "Va.María Irene de los Remedios Escalada",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "va marques alejandro maria de aguado": {
   "nombre": "Va.Marqués Alejandro María de Aguado",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5767,7 +5767,7 @@
  "victoria": {
   "nombre": "Victoria",
   "partido": "San Fernando",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5832,28 +5832,28 @@
  "villa astolfi": {
   "nombre": "Villa Astolfi",
   "partido": "Pilar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa ayacucho": {
   "nombre": "Villa Ayacucho",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa ballester": {
   "nombre": "Villa Ballester",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa bernardo monteagudo": {
   "nombre": "Villa Bernardo Monteagudo",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5874,7 +5874,7 @@
  "villa brown": {
   "nombre": "Villa Brown",
   "partido": "Florencio Varela",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5916,21 +5916,21 @@
  "villa centenario": {
   "nombre": "Villa Centenario",
   "partido": "Lomas de Zamora",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa chacabuco": {
   "nombre": "Villa Chacabuco",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa coronel jose m zapiola": {
   "nombre": "Villa Coronel José M. Zapiola",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5944,7 +5944,7 @@
  "villa de mayo": {
   "nombre": "Villa de Mayo",
   "partido": "Malvinas Argentinas",
-  "costo": 13000,
+  "costo": 19000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -5986,28 +5986,28 @@
  "villa eduardo madero": {
   "nombre": "Villa Eduardo Madero",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa elisa": {
   "nombre": "Villa Elisa",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa elvira": {
   "nombre": "Villa Elvira",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa espana": {
   "nombre": "Villa España",
   "partido": "Berazategui",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6035,7 +6035,7 @@
  "villa fiorito": {
   "nombre": "Villa Fiorito",
   "partido": "Lomas de Zamora",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6070,14 +6070,14 @@
  "villa garibaldi": {
   "nombre": "Villa Garibaldi",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa general antonio j de sucre": {
   "nombre": "Villa General Antonio J. de Sucre",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6091,21 +6091,21 @@
  "villa general eugenio necochea": {
   "nombre": "Villa General Eugenio Necochea",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa general jose tomas guido": {
   "nombre": "Villa General José Tomás Guido",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa general juan g las heras": {
   "nombre": "Villa General Juan G. Las Heras",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6133,28 +6133,28 @@
  "villa gobernador udadondo": {
   "nombre": "Villa Gobernador Udadondo",
   "partido": "Ituzaingó",
-  "costo": 17000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa godoy cruz": {
   "nombre": "Villa Godoy Cruz",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa granaderos de san martin": {
   "nombre": "Villa Granaderos de San Martín",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa gregoria matorras": {
   "nombre": "Villa Gregoria Matorras",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6182,14 +6182,14 @@
  "villa jose leon suarez": {
   "nombre": "Villa José León Suárez",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa juan martin de pueyrredon": {
   "nombre": "Villa Juan Martín de Pueyrredón",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6203,7 +6203,7 @@
  "villa la florida": {
   "nombre": "Villa La Florida",
   "partido": "Quilmes",
-  "costo": 11000,
+  "costo": 15000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6231,7 +6231,7 @@
  "villa libertad": {
   "nombre": "Villa Libertad",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6252,14 +6252,14 @@
  "villa luzuriaga": {
   "nombre": "Villa Luzuriaga",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa lynch": {
   "nombre": "Villa Lynch",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6273,7 +6273,7 @@
  "villa maipu": {
   "nombre": "Villa Maipú",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6324,7 +6324,7 @@
  "villa montoro": {
   "nombre": "Villa Montoro",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6366,21 +6366,21 @@
  "villa parque presidente figueroa alcorta": {
   "nombre": "Villa Parque Presidente Figueroa Alcorta",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa parque san lorenzo": {
   "nombre": "Villa Parque San Lorenzo",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa parque sicardi": {
   "nombre": "Villa Parque Sicardi",
   "partido": "La Plata",
-  "costo": 35000,
+  "costo": 39000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6450,7 +6450,7 @@
  "villa rosa": {
   "nombre": "Villa Rosa",
   "partido": "Pilar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6478,7 +6478,7 @@
  "villa san andres": {
   "nombre": "Villa San Andrés",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6499,7 +6499,7 @@
  "villa san luis": {
   "nombre": "Villa San Luis",
   "partido": "Florencio Varela",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6513,21 +6513,21 @@
  "villa santa rosa": {
   "nombre": "Villa Santa Rosa",
   "partido": "Florencio Varela",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa santos tesei": {
   "nombre": "Villa Santos Tesei",
   "partido": "Hurlingham",
-  "costo": 12000,
+  "costo": 20000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "villa sarmiento": {
   "nombre": "Villa Sarmiento",
   "partido": "Morón",
-  "costo": 12000,
+  "costo": 20000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6548,7 +6548,7 @@
  "villa tesei": {
   "nombre": "Villa Tesei",
   "partido": "Hurlingham",
-  "costo": 12000,
+  "costo": 20000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6562,7 +6562,7 @@
  "villa vatteone": {
   "nombre": "Villa Vatteone",
   "partido": "Florencio Varela",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6576,7 +6576,7 @@
  "villa yapeyu": {
   "nombre": "Villa Yapeyú",
   "partido": "San Martín",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6618,14 +6618,14 @@
  "virrey del pino": {
   "nombre": "Virrey del Pino",
   "partido": "La Matanza",
-  "costo": 20000,
+  "costo": 25000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "virreyes": {
   "nombre": "Virreyes",
   "partido": "San Fernando",
-  "costo": 8000,
+  "costo": 9000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6653,14 +6653,14 @@
  "william c morris": {
   "nombre": "William C. Morris",
   "partido": "Hurlingham",
-  "costo": 12000,
+  "costo": 20000,
   "modalidad": "1 día",
   "cobertura": true
  },
  "william morris": {
   "nombre": "William Morris",
   "partido": "Hurlingham",
-  "costo": 12000,
+  "costo": 20000,
   "modalidad": "1 día",
   "cobertura": true
  },
@@ -6681,7 +6681,7 @@
  "zelaya": {
   "nombre": "Zelaya",
   "partido": "Pilar",
-  "costo": 25000,
+  "costo": 32000,
   "modalidad": "1 día",
   "cobertura": true
  },
