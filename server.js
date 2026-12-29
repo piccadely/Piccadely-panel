@@ -18,7 +18,7 @@ import { iniciarRetencionWhatsApp } from "./whatsappRetencion.js";
 import { cotizadorRouter, clienteKeyDe } from "./Routes/cotizador.js";
 import { regalosRouter } from "./Routes/regalos.js";
 import { createRequire } from "module";
-import { normalizarProducto, calcularEnvioTN, esExcluidoProduccion, esBasuraVenta, claveProducto, tabReglaLocalTN } from "./productos-normalizacion.js"; // clave canónica + costo de envío TN + filtros de producción, compartidos con el front
+import { normalizarProducto, calcularEnvioTN, esExcluidoProduccion, esBasuraVenta, claveProducto, tabReglaLocalTN, listaProductos } from "./productos-normalizacion.js"; // clave canónica + costo de envío TN + filtros de producción, compartidos con el front
 import { sanitizarRenglones, resumenRenglones, conciliar, reconstruirRenglones, renglonesDeTN, lineasCrudasTN, detalleTusFacturas, totalFacturado, renglonUnico } from "./facturacion-renglones.js"; // renglones del pedido para facturar, compartidos con el front
 import { getProductosTN } from "./Routes/tnCatalogo.js";
 import { validarSeedEstricto, importarSeedCajas } from "./recetas-seed.js";
@@ -1785,11 +1785,11 @@ app.post("/api/tandas/:id/pedidos", requireAuth, async (req, res) => {
 // productos. El `local` del lote usa el mismo label que produccion (p.local):
 // tab_manual override, o clasificarPedidoBackend + localLabelBackend.
 
-// Port del parseo de produccion: "Nombre xN, Otro x2" -> [{clave, cantidad}].
+// Port del parseo de produccion: ítems "Nombre xN" (listaProductos) -> [{clave, cantidad}].
 // Ítems que no matchean el patrón "Nombre xN" se ignoran (igual que el front).
-function parsearProductosBackend(productosStr) {
+function parsearProductosBackend(items) {
   const out = [];
-  (productosStr || "").split(", ").forEach(item => {
+  items.forEach(item => {
     const m = item.match(/^(.+) x(\d+)$/);
     if (!m) return;
     // Clave canónica (unifica corto/largo del mismo producto físico) -> el stock
@@ -1799,17 +1799,17 @@ function parsearProductosBackend(productosStr) {
   return out;
 }
 
-// String de productos de un pedido, con la MISMA precedencia que el front
-// (pedidosProcesados): override (pedidos_productos) > TN aplanado "name xN" >
+// Ítems "Nombre xN" de un pedido (listaProductos), con la MISMA precedencia que el front
+// (pedidosProcesados): override (pedidos_productos) > TN (líneas del pedido, sin pasar por texto) >
 // manual (campo productos).
-async function productosStringDePedido(id, client = pool) {
+async function productosDePedido(id, client = pool) {
   const ov = await client.query("SELECT productos FROM pedidos_productos WHERE pedido_id=$1", [id]);
-  if (ov.rows[0]) return ov.rows[0].productos || "";
+  if (ov.rows[0]) return listaProductos(ov.rows[0].productos || "");
   const tn = await client.query("SELECT data FROM pedidos_tn WHERE id::text=$1", [id]);
-  if (tn.rows[0]) return (tn.rows[0].data.products || []).map(pr => `${pr.name} x${pr.quantity}`).join(", ");
+  if (tn.rows[0]) return listaProductos(tn.rows[0].data.products || []);
   const man = await client.query("SELECT productos FROM pedidos_manuales WHERE id=$1", [id]);
-  if (man.rows[0]) return man.rows[0].productos || "";
-  return "";
+  if (man.rows[0]) return listaProductos(man.rows[0].productos || "");
+  return listaProductos("");
 }
 
 // Local (label) de un pedido, mismo criterio que /api/mapa y tandas
@@ -1853,7 +1853,7 @@ async function descontarStockDePedido(pedidoId, client = pool) {
   if (claim.rowCount === 0) return; // ya descontado / reclamado por otro -> no-op
 
   const local = await localDePedido(id, client);
-  const lineas = parsearProductosBackend(await productosStringDePedido(id, client));
+  const lineas = parsearProductosBackend(await productosDePedido(id, client));
 
   // Agrupar por clave (produccion suma cantidades del mismo nombre).
   const demanda = {};
@@ -3375,7 +3375,7 @@ app.get("/api/clientes/ficha", requireAdminOCrm, async (req, res) => {
     const prod = {};
     for (const p of pedidos.filter((x) => x.estado !== "Anulado")) {
       const enEste = new Set();
-      for (const item of String(p.productos).split(", ")) {
+      for (const item of listaProductos(p.productos)) {
         const m = item.match(/^(.+) x(\d+)$/);
         if (!m) continue;
         const nombre = normalizarProducto(m[1].trim());
@@ -5269,8 +5269,8 @@ app.get("/api/insumos/necesidades", stockVer, async (req, res) => {
     const pedidosPorNombre = {};   // nombre -> Set de números de pedido (para "Sin receta")
     const nombresCatalogo = [];    // casos c) y d) del criterio catálogo/variable
     for (const r of ovRes.rows) nombresCatalogo.push(...nombresConCodigoTN(r.lineas));
-    const addProductos = (productosStr, numero) => {
-      for (const item of String(productosStr || "").split(", ")) {
+    const addProductos = (fuente, numero) => {   // fuente: texto guardado o products de TN (listaProductos)
+      for (const item of listaProductos(fuente || "")) {
         const m = item.match(/^(.+) x(\d+)$/);
         if (!m) continue;
         const raw = m[1].trim();
@@ -5292,7 +5292,7 @@ app.get("/api/insumos/necesidades", stockVer, async (req, res) => {
       const loc = localLabelBackend(est.tabManual || clasificarPedidoBackend(p));
       if (localFiltro && loc !== localFiltro) continue;
       const ov = ovMap[String(p.id)];
-      addProductos(ov || (p.products || []).map(pr => `${pr.name} x${pr.quantity}`).join(", "), `#${p.number}`);
+      addProductos(ov || p.products || [], `#${p.number}`);
     }
     const manRes = await pool.query("SELECT * FROM pedidos_manuales");
     for (const r of manRes.rows) {
@@ -5349,7 +5349,7 @@ app.get("/api/insumos/utilizados", stockVer, async (req, res) => {
       if (!fila.fechaDisplay || fila.fechaDisplay < desde || fila.fechaDisplay > hasta) return;
       if (localFiltro && fila.local !== localFiltro) return;
       pedidos++;
-      for (const item of String(fila.productos || "").split(", ")) {
+      for (const item of listaProductos(fila.productos || "")) {
         const m = item.match(/^(.+) x(\d+)$/);
         if (!m) continue;
         const nombre = normalizarProducto(m[1].trim());
@@ -5412,12 +5412,12 @@ async function numeroDePedido(id, exec = pool) {
   return man.rows[0]?.numero || String(id);
 }
 
-// Qué consume un pedido: misma fuente de productos que cocina (productosStringDePedido: override > TN > manual) y mismo
+// Qué consume un pedido: misma fuente de productos que cocina (productosDePedido: override > TN > manual) y mismo
 // parseo/filtros que Productos utilizados (normalizarProducto; sin envíos, medios de pago ni cupones).
 async function consumoInsumosDePedido(pedidoId, exec = pool) {
   const id = String(pedidoId);
   const demanda = {};
-  for (const item of String(await productosStringDePedido(id, exec)).split(", ")) {
+  for (const item of await productosDePedido(id, exec)) {
     const m = item.match(/^(.+) x(\d+)$/);
     if (!m) continue;
     const nombre = normalizarProducto(m[1].trim());
