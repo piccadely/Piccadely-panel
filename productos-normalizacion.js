@@ -75,6 +75,32 @@ for (const corto of Object.keys(ALIAS_UNIDADES)) {
   ALIAS[_clave(corto)] = ALIAS_UNIDADES[corto];
 }
 
+// ─── LISTA DE PRODUCTOS DE UN PEDIDO ───────────────────────────────────────
+// ÚNICA forma de pasar los productos de un pedido a ítems "Nombre xN" (front y backend: tarjetas,
+// comandas, cocina, producción, reportes, insumos, stock). Cada lugar sigue aplicando su propio
+// /^(.+) x(\d+)$/ sobre cada ítem.
+//   fuente = products de un pedido de Tienda Nube (array de { name, quantity }): cada línea es UN ítem,
+//            sin pasar por texto (TN arma el nombre con las variantes: "PiccaCuadraditos (x 24 Unidades, Combinado)");
+//   fuente = texto guardado "A x1, B x2" (pedidos manuales y editados): se corta en ", " SOLO fuera de
+//            paréntesis. Si los paréntesis no cierran, se corta en todos los ", " (como antes).
+// Para un texto sin ", " dentro de paréntesis el resultado es EXACTAMENTE texto.split(", ").
+export function listaProductos(fuente) {
+  if (Array.isArray(fuente)) return fuente.map((pr) => `${pr?.name} x${pr?.quantity}`);
+  const texto = String(fuente ?? "");
+  const items = [];
+  let actual = "", nivel = 0;
+  for (let i = 0; i < texto.length; i++) {
+    const c = texto[i];
+    if (c === "(") nivel++;
+    else if (c === ")" && --nivel < 0) return texto.split(", ");
+    if (nivel === 0 && c === "," && texto[i + 1] === " ") { items.push(actual); actual = ""; i++; continue; }
+    actual += c;
+  }
+  if (nivel !== 0) return texto.split(", ");
+  items.push(actual);
+  return items;
+}
+
 // Nombre -> clave canónica. Reglas:
 //  - "Nueva"/"Nueva!" es solo rótulo comercial (mismo producto) -> se quita.
 //  - "Sutille" es typo de "Suttile".

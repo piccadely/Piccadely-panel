@@ -6,7 +6,7 @@ import { Fragment, useState, useEffect, useRef, useMemo, useSyncExternalStore } 
     import Login from "./Login";
     import Usuarios from "./Usuarios";
     import { getUsuarioGuardado, validarSesion, cerrarSesion, ROL_LABELS, guardarVistaActual, tomarVistaPrevia } from "./auth-utils";
-    import { normalizarProducto, esExcluidoProduccion, esBasuraVenta, claveProducto, SUFIJOS_TAMANO, calcularEnvioTN, tabReglaLocalTN } from "../productos-normalizacion.js";
+    import { normalizarProducto, esExcluidoProduccion, esBasuraVenta, claveProducto, SUFIJOS_TAMANO, calcularEnvioTN, tabReglaLocalTN, listaProductos } from "../productos-normalizacion.js";
     import { linkWhatsAppAR } from "../Routes/telefonoAR.js";   // link wa.me con la misma normalización de teléfonos que el backend
     import { ticketTransitoESCPOS, ticketsTransitoHTML } from "./ticket-transito.js";   // tickets de "Repartidores en tránsito" (mismo QZ/fallback que las comandas)
     import { ZONAS_ENVIO, renglonesDeCarrito, reconstruirRenglones, resumenRenglones, sanitizarRenglones } from "../facturacion-renglones.js";   // renglones con precio del pedido (alta, edición y facturación), compartidos con el backend
@@ -279,7 +279,7 @@ import { Fragment, useState, useEffect, useRef, useMemo, useSyncExternalStore } 
           "\x1B\x21\x08",
           "PRODUCTOS\n",
           "\x1B\x21\x00",
-          ...p.productos.split(", ").map(pr => {
+          ...listaProductos(p.productos).map(pr => {
             const m = pr.match(/^(.+) x(\d+)$/);
             if (!m) return `- ${pr}\n`;
             // Cantidad DESTACADA (doble alto, mismo mecanismo que las cabeceras) + nombre normal.
@@ -485,7 +485,7 @@ import { Fragment, useState, useEffect, useRef, useMemo, useSyncExternalStore } 
     // mover el chip. ×1 sutil (gris); ×>1 fuerte (naranja de marca). Si una línea no
     // termina en " xN", se muestra tal cual (sin chip, no se inventa cantidad).
     function ProductosChips({ productos }) {
-      const lineas = String(productos || "").split(", ");
+      const lineas = listaProductos(productos);
       return (
         <div style={{ display: "flex", flexDirection: "column", gap: 3 }}>
           {lineas.map((item, i) => {
@@ -1163,8 +1163,12 @@ const [facturaLabel, setFacturaLabel] = useState(null);
         // nombre; b) zona de envío; c) catálogo por nombre; d) si falta UNO solo, sale de la diferencia con el
         // total; si no, $0 (editable a mano en el input). No se inventa; el usuario puede ajustarlo y guardar igual.
         // Solo los ítems "nombre xN", como antes: el texto que se guarda al editar tiene que salir igual que siempre.
-        const items = String(p?.productos || "").split(", ").filter(item => /^(.+) x(\d+)$/.test(item)).join(", ");
-        const { renglones } = reconstruirRenglones({ productos: items, total: p?.totalNum, lineasTN: rawTN, catalogo });
+        // reconstruirRenglones (facturación) corta el texto en ", ": las comas de los nombres de TN con dos variantes
+        // ("PiccaChips (x 6 Unidades, Combinado)") viajan reemplazadas por COMA y se devuelven al armar el carrito.
+        const COMA = "\uE000", protegerComa = s => String(s ?? "").replace(/,/g, COMA), devolverComa = s => String(s).split(COMA).join(",");
+        const items = listaProductos(p?.productos).filter(item => /^(.+) x(\d+)$/.test(item)).map(protegerComa).join(", ");
+        const { renglones } = reconstruirRenglones({ productos: items, total: p?.totalNum, lineasTN: rawTN.map(l => ({ ...l, name: protegerComa(l?.name) })), catalogo });
+        for (const r of renglones) r.nombre = devolverComa(r.nombre);
         return renglones.map(r => ({ id: r.nombre, variantId: r.nombre, nombre: r.nombre, precio: r.precio ?? 0, cantidad: r.cantidad, tipo: r.precio === null ? undefined : r.tipo, codigo: r.codigo, esEnvio: r.tipo === "envio", esVariable: r.precio === null }));
       });
       const [busqueda, setBusqueda] = useState("");
@@ -9060,7 +9064,7 @@ const ventasLocal = cajaFinalizados.filter(p => p.local === localSeleccionado &&
                         </div>
                         {abiertos[p.id] && (
                           <div style={{ fontSize: 12, color: "#555", padding: "0 0 8px 18px" }}>
-                            {String(p.productos || "").split(", ").filter(Boolean).map((it, i) => <div key={i}>• {it}</div>)}
+                            {listaProductos(p.productos).filter(Boolean).map((it, i) => <div key={i}>• {it}</div>)}
                             {p.motivoAnulacion && <div style={{ color: "#c0392b" }}>Anulado: {p.motivoAnulacion}</div>}
                           </div>
                         )}
@@ -10846,7 +10850,7 @@ const estaVencido = horaInicio && ahora >= horaInicio && fechaPedido === HOY && 
             <div class="label">Cliente</div><div class="valor">${p.cliente}</div><div class="valor">${p.telefono}</div>
             <div class="label">Direccion</div><div class="valor">${p.direccion}${p.barrio ? ", "+p.barrio : ""}</div>
             <div class="linea"></div>
-            <div class="label">Productos</div>${p.productos.split(", ").map(pr => {
+            <div class="label">Productos</div>${listaProductos(p.productos).map(pr => {
               const m = pr.match(/^(.+) x(\d+)$/);
               if (!m) return "<div>- " + pr + "</div>";
               const cant = Number(m[2]);
@@ -10913,7 +10917,7 @@ const estaVencido = horaInicio && ahora >= horaInicio && fechaPedido === HOY && 
             <div class="label">Cliente</div><div class="valor">${p.cliente}</div><div class="valor">${p.telefono}</div>
             <div class="label">Direccion</div><div class="valor">${p.direccion}${p.barrio ? ", "+p.barrio : ""}</div>
             <div class="linea"></div>
-            <div class="label">Productos</div>${p.productos.split(", ").map(pr => {
+            <div class="label">Productos</div>${listaProductos(p.productos).map(pr => {
               const m = pr.match(/^(.+) x(\d+)$/);
               if (!m) return "<div>- " + pr + "</div>";
               const cant = Number(m[2]);
@@ -11017,7 +11021,7 @@ const estaVencido = horaInicio && ahora >= horaInicio && fechaPedido === HOY && 
             <div class="label">Cliente</div><div class="valor">${p.cliente}</div><div class="valor">${p.telefono}</div>
             <div class="label">Direccion</div><div class="valor">${p.direccion}${p.barrio ? ", "+p.barrio : ""}</div>
             <div class="linea"></div>
-            <div class="label">Productos</div>${p.productos.split(", ").map(pr => {
+            <div class="label">Productos</div>${listaProductos(p.productos).map(pr => {
               const m = pr.match(/^(.+) x(\d+)$/);
               if (!m) return "<div>- " + pr + "</div>";
               const cant = Number(m[2]);
@@ -11671,7 +11675,7 @@ if (vista === "dashboard") {
         });
         const productosMap = {};
         pedidosBase.forEach(p => {
-          p.productos.split(", ").forEach(item => {
+          listaProductos(p.productos).forEach(item => {
             const match = item.match(/^(.+) x(\d+)$/);
             if (!match) return;
             const raw = match[1].trim();
@@ -11691,16 +11695,16 @@ if (vista === "dashboard") {
         // Categorías presentes (para el select): alfabético, con "Sin categoría" al final.
         const categoriasDisponibles = Array.from(new Set(listaCompleta.map(p => p.categoria)))
           .sort((a, b) => a === "Sin categoría" ? 1 : b === "Sin categoría" ? -1 : a.localeCompare(b));
-        const listaProductos = rpCategoria ? listaCompleta.filter(p => p.categoria === rpCategoria) : listaCompleta;
-        const totalUnidades = listaProductos.reduce((a, p) => a + p.cantidad, 0);
+        const listaFiltrada = rpCategoria ? listaCompleta.filter(p => p.categoria === rpCategoria) : listaCompleta;
+        const totalUnidades = listaFiltrada.reduce((a, p) => a + p.cantidad, 0);
         const tagRp = fechaTagArchivo(rpDesde, rpHasta);
         const exportarProdExcel = () => {
-          const datos = listaProductos.map((prod, i) => ({ "Ranking": i + 1, "Producto": prod.nombre, "Categoría": prod.categoria, "Unidades vendidas": prod.cantidad, "% del total": totalUnidades > 0 ? `${((prod.cantidad / totalUnidades) * 100).toFixed(1)}%` : "0%" }));
+          const datos = listaFiltrada.map((prod, i) => ({ "Ranking": i + 1, "Producto": prod.nombre, "Categoría": prod.categoria, "Unidades vendidas": prod.cantidad, "% del total": totalUnidades > 0 ? `${((prod.cantidad / totalUnidades) * 100).toFixed(1)}%` : "0%" }));
           datos.push({ "Ranking": "", "Producto": "TOTAL", "Categoría": "", "Unidades vendidas": totalUnidades, "% del total": "100%" });
           exportarExcel(`productos_vendidos_${tagRp}.xlsx`, [{ name: "Productos", data: datos }]);
         };
         const exportarProdPDF = () => {
-          const filas = listaProductos.map((prod, i) => [i + 1, prod.nombre, prod.categoria, prod.cantidad, totalUnidades > 0 ? `${((prod.cantidad / totalUnidades) * 100).toFixed(1)}%` : "0%"]);
+          const filas = listaFiltrada.map((prod, i) => [i + 1, prod.nombre, prod.categoria, prod.cantidad, totalUnidades > 0 ? `${((prod.cantidad / totalUnidades) * 100).toFixed(1)}%` : "0%"]);
           const subtBase = (rpDesde || rpHasta) ? `Desde ${rpDesde || "inicio"} hasta ${rpHasta || "hoy"}` : "Todas las fechas";
           const subt = rpCategoria ? `${subtBase}  ·  Categoría: ${rpCategoria}` : subtBase;
           exportarPDF(`productos_vendidos_${tagRp}.pdf`, "Productos Vendidos", ["#", "Producto", "Categoría", "Unidades", "% del total"], filas, `Total: ${totalUnidades} unidades  ·  ${pedidosBase.length} pedidos`, subt);
@@ -11728,7 +11732,7 @@ if (vista === "dashboard") {
                     {categoriasDisponibles.map(c => <option key={c} value={c}>{c}</option>)}
                   </select>
                   {(rpDesde || rpHasta || rpLocal || rpCategoria) && <button style={{ ...s.btnVolver, color: "#c0392b", borderColor: "#c0392b" }} onClick={() => { setRpDesde(""); setRpHasta(""); setRpLocal(""); setRpCategoria(""); }}>✕ Limpiar</button>}
-                  {listaProductos.length > 0 && (<><button style={btnExportar("#F68B32")} onClick={exportarProdExcel}>📊 Excel</button><button style={btnExportar("#c0392b")} onClick={exportarProdPDF}>📄 PDF</button></>)}
+                  {listaFiltrada.length > 0 && (<><button style={btnExportar("#F68B32")} onClick={exportarProdExcel}>📊 Excel</button><button style={btnExportar("#c0392b")} onClick={exportarProdPDF}>📄 PDF</button></>)}
                 </div>
               </div>
               {repLoading ? (
@@ -11738,15 +11742,15 @@ if (vista === "dashboard") {
               ) : (<>
               <div style={{ display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(160px, 1fr))", gap: 10, marginBottom: 20 }}>
                 <div style={{ background: "#F68B32", border: "1px solid #F68B32", borderRadius: 8, padding: "12px 14px" }}><div style={{ fontSize: 11, color: "#a8d5b5", marginBottom: 4 }}>TOTAL UNIDADES</div><div style={{ fontSize: 22, fontWeight: 700, color: "#fff" }}>{totalUnidades}</div><div style={{ fontSize: 11, color: "#a8d5b5" }}>{pedidosBase.length} pedidos</div></div>
-                <div style={{ background: "#fff", border: "1px solid #eee", borderRadius: 8, padding: "12px 14px" }}><div style={{ fontSize: 11, color: "#aaa", marginBottom: 4 }}>PRODUCTOS DISTINTOS</div><div style={{ fontSize: 22, fontWeight: 700, color: "#333" }}>{listaProductos.length}</div></div>
+                <div style={{ background: "#fff", border: "1px solid #eee", borderRadius: 8, padding: "12px 14px" }}><div style={{ fontSize: 11, color: "#aaa", marginBottom: 4 }}>PRODUCTOS DISTINTOS</div><div style={{ fontSize: 22, fontWeight: 700, color: "#333" }}>{listaFiltrada.length}</div></div>
               </div>
               <div style={s.lista}>
                 <div style={s.cabecera}>
                   <span style={{ ...s.col, flex: 0.5, textAlign: "center" }}>#</span><span style={{ ...s.col, flex: 2.5 }}>Producto</span><span style={{ ...s.col, flex: 1 }}>Categoría</span>
                   <span style={{ ...s.col, flex: 1, textAlign: "center" }}>Unidades vendidas</span><span style={{ ...s.col, flex: 1, textAlign: "center" }}>% del total</span>
                 </div>
-                {listaProductos.length === 0 && <div style={s.empty}>No hay ventas en ese rango.</div>}
-                {listaProductos.map((prod, i) => (
+                {listaFiltrada.length === 0 && <div style={s.empty}>No hay ventas en ese rango.</div>}
+                {listaFiltrada.map((prod, i) => (
                   <div key={prod.nombre} style={s.fila}>
                     <div style={{ ...s.filaTop, cursor: "default" }}>
                       <span style={{ ...s.cel, flex: 0.5, textAlign: "center", color: "#aaa", fontWeight: 600 }}>{i + 1}</span>
@@ -11755,14 +11759,14 @@ if (vista === "dashboard") {
                       <span style={{ ...s.cel, flex: 1, textAlign: "center", fontWeight: 600, color: "#F68B32", fontSize: 14 }}>{prod.cantidad}</span>
                       <span style={{ ...s.cel, flex: 1, textAlign: "center" }}>
                         <div style={{ display: "flex", alignItems: "center", gap: 8, justifyContent: "center" }}>
-                          <div style={{ width: 80, height: 6, background: "#eee", borderRadius: 3, overflow: "hidden" }}><div style={{ width: `${Math.round((prod.cantidad / listaProductos[0].cantidad) * 100)}%`, height: "100%", background: "#F68B32", borderRadius: 3 }} /></div>
+                          <div style={{ width: 80, height: 6, background: "#eee", borderRadius: 3, overflow: "hidden" }}><div style={{ width: `${Math.round((prod.cantidad / listaFiltrada[0].cantidad) * 100)}%`, height: "100%", background: "#F68B32", borderRadius: 3 }} /></div>
                           <span style={{ fontSize: 11, color: "#888" }}>{Math.round((prod.cantidad / totalUnidades) * 100)}%</span>
                         </div>
                       </span>
                     </div>
                   </div>
                 ))}
-                {listaProductos.length > 0 && <div style={{ display: "flex", justifyContent: "flex-end", padding: "12px 14px", borderTop: "2px solid #eee", fontWeight: 700, fontSize: 14, color: "#F68B32" }}>Total unidades: {totalUnidades}</div>}
+                {listaFiltrada.length > 0 && <div style={{ display: "flex", justifyContent: "flex-end", padding: "12px 14px", borderTop: "2px solid #eee", fontWeight: 700, fontSize: 14, color: "#F68B32" }}>Total unidades: {totalUnidades}</div>}
               </div>
               </>)}
             </div>
@@ -12029,7 +12033,7 @@ if (vista === "dashboard") {
         });
         const productosMap = {};
         pedidosProduccion.forEach(p => {
-          p.productos.split(", ").forEach(item => {
+          listaProductos(p.productos).forEach(item => {
             const match = item.match(/^(.+) x(\d+)$/);
             if (!match) return;
             const raw = match[1].trim();
@@ -12053,7 +12057,7 @@ if (vista === "dashboard") {
             const peds = pedidosProduccion.filter(p => turnoDe(p.franjaDisplay) === t);
             if (peds.length === 0) return;
             const m = {};
-            peds.forEach(p => p.productos.split(", ").forEach(item => {
+            peds.forEach(p => listaProductos(p.productos).forEach(item => {
               const mt = item.match(/^(.+) x(\d+)$/); if (!mt) return;
               const raw = mt[1].trim();
               if (esExcluidoProduccion(raw)) return;
@@ -12158,7 +12162,7 @@ if (vista === "dashboard") {
         });
         const demandaMap = {};
         pedidosCocina.forEach(p => {
-          p.productos.split(", ").forEach(item => {
+          listaProductos(p.productos).forEach(item => {
             const match = item.match(/^(.+) x(\d+)$/);
             if (!match) return;
             const raw = match[1].trim();
